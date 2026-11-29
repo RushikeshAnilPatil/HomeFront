@@ -1,10 +1,16 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { DEMO_PROFILES, DIGNITY_PLEDGE_EMPLOYERS } from "@/data/community";
+import {
+  DEMO_PROFILES,
+  DIGNITY_PLEDGE_EMPLOYERS,
+  SEED_COMMUNITY_POSTS,
+  SEED_MENTORS,
+} from "@/data/community";
 import { checkSensitiveContent } from "@/lib/privacyGuard";
 import {
   AuthUser,
+  CommunityPost,
   EmployerPledge,
   KnowledgeAuditScores,
   Locale,
@@ -19,6 +25,15 @@ interface VeerContextValue {
   profile: VeteranProfile | null;
   authUser: AuthUser | null;
   customMentors: MentorProfile[];
+  allMentorsFromDb: MentorProfile[];
+  communityPosts: CommunityPost[];
+  dbBackend: string;
+  createCommunityPost: (payload: {
+    circleId: string;
+    title: string;
+    body: string;
+  }) => Promise<{ ok: boolean; error?: string }>;
+  saluteCommunityPost: (postId: string) => Promise<void>;
   signInWithMobile: (phone: string, displayName?: string) => void;
   signInWithGoogle: (email: string, displayName?: string) => void;
   signOut: () => void;
@@ -83,6 +98,9 @@ export function VeerProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<VeteranProfile | null>(null);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [customMentors, setCustomMentors] = useState<MentorProfile[]>([]);
+  const [allMentorsFromDb, setAllMentorsFromDb] = useState<MentorProfile[]>(SEED_MENTORS);
+  const [communityPosts, setCommunityPosts] = useState<CommunityPost[]>(SEED_COMMUNITY_POSTS);
+  const [dbBackend, setDbBackend] = useState<string>("loading");
   const [locale, setLocaleState] = useState<Locale>("en");
   const [largeText, setLargeTextState] = useState(false);
   const [talkToHumanOpen, setTalkToHumanOpen] = useState(false);
@@ -122,9 +140,14 @@ export function VeerProvider({ children }: { children: React.ReactNode }) {
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.ok) {
+          if (data.backend) setDbBackend(String(data.backend));
           if (Array.isArray(data.outdatedReports)) setOutdatedReports(data.outdatedReports);
           if (Array.isArray(data.mentorRequests)) setMentorRequests(data.mentorRequests);
           if (Array.isArray(data.employerPledges)) setEmployerPledges(data.employerPledges);
+          if (Array.isArray(data.mentors) && data.mentors.length > 0) setAllMentorsFromDb(data.mentors);
+          if (Array.isArray(data.communityPosts) && data.communityPosts.length > 0) {
+            setCommunityPosts(data.communityPosts);
+          }
         }
       })
       .catch(() => {
@@ -420,11 +443,16 @@ export function VeerProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
+    fetch("/api/state", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "save_user", user }),
+    }).catch(() => {});
   }, []);
 
   const signInWithGoogle = useCallback((email: string, displayName?: string) => {
     const user: AuthUser = {
-      id: `auth-goog-${Date.now()}`,
+      id: `auth-goog-${email.toLowerCase().replace(/[^a-z0-9]/g, "-")}`,
       displayName: displayName?.trim() || email.split("@")[0] || "Veteran Member",
       provider: "google",
       identifier: email,
@@ -436,6 +464,11 @@ export function VeerProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
+    fetch("/api/state", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "save_user", user }),
+    }).catch(() => {});
   }, []);
 
   const signOut = useCallback(() => {
@@ -492,6 +525,25 @@ export function VeerProvider({ children }: { children: React.ReactNode }) {
         isUserRegistered: true,
       };
 
+      try {
+        const res = await fetch("/api/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "register_mentor", mentor: newMentor }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          return { ok: false, error: data?.reasons?.join("; ") || "Blocked by privacy guard" };
+        }
+        if (Array.isArray(data.mentors)) {
+          setAllMentorsFromDb(data.mentors);
+        } else {
+          setAllMentorsFromDb((prev) => [newMentor, ...prev]);
+        }
+      } catch {
+        setAllMentorsFromDb((prev) => [newMentor, ...prev]);
+      }
+
       setCustomMentors((prev) => {
         const next = [newMentor, ...prev];
         try {
@@ -506,12 +558,82 @@ export function VeerProvider({ children }: { children: React.ReactNode }) {
     [authUser]
   );
 
+  const createCommunityPost = useCallback(
+    async (payload: { circleId: string; title: string; body: string }) => {
+      if (!authUser) {
+        return { ok: false, error: "Please sign in first to publish a post." };
+      }
+      const guard = checkSensitiveContent(`${payload.title} ${payload.body}`);
+      if (guard.blocked) {
+        return {
+          ok: false,
+          error: `Privacy Guard blocked posting: ${guard.reasons.join("; ")}. Never mention unit names, postings, or service numbers.`,
+        };
+      }
+      const post: CommunityPost = {
+        id: `post-${Date.now()}`,
+        circleId: payload.circleId,
+        authorAlias: profile?.displayName || authUser.displayName,
+        rankGroup: profile?.rankGroup || "nco",
+        title: payload.title.trim(),
+        body: payload.body.trim(),
+        salutes: 1,
+        repliesCount: 0,
+        createdAt: "Just now",
+      };
+      try {
+        const res = await fetch("/api/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "create_community_post", post }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          return { ok: false, error: data?.reasons?.join("; ") || "Blocked by privacy guard" };
+        }
+        if (Array.isArray(data.communityPosts)) {
+          setCommunityPosts(data.communityPosts);
+        } else {
+          setCommunityPosts((prev) => [post, ...prev]);
+        }
+      } catch {
+        setCommunityPosts((prev) => [post, ...prev]);
+      }
+      return { ok: true };
+    },
+    [authUser, profile?.displayName, profile?.rankGroup]
+  );
+
+  const saluteCommunityPost = useCallback(async (postId: string) => {
+    setCommunityPosts((prev) =>
+      prev.map((p) => (p.id === postId ? { ...p, salutes: p.salutes + 1 } : p))
+    );
+    try {
+      const res = await fetch("/api/state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "salute_post", postId }),
+      });
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.communityPosts)) {
+        setCommunityPosts(data.communityPosts);
+      }
+    } catch {
+      // keep optimistic update
+    }
+  }, []);
+
   return (
     <VeerContext.Provider
       value={{
         profile,
         authUser,
         customMentors,
+        allMentorsFromDb,
+        communityPosts,
+        dbBackend,
+        createCommunityPost,
+        saluteCommunityPost,
         signInWithMobile,
         signInWithGoogle,
         signOut,

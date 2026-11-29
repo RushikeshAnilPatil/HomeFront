@@ -12,16 +12,13 @@ import {
   Users,
 } from "lucide-react";
 import { useVeer } from "@/context/VeerContext";
-import { COMMUNITY_CIRCLES, SEED_COMMUNITY_POSTS } from "@/data/community";
+import { COMMUNITY_CIRCLES } from "@/data/community";
 import { pickText } from "@/lib/i18n";
-import { checkSensitiveContent } from "@/lib/privacyGuard";
-import { CommunityPost } from "@/types/veersetu";
 
 export default function VeteranCommunityPage() {
-  const { profile, authUser, locale } = useVeer();
+  const { authUser, communityPosts, createCommunityPost, saluteCommunityPost, locale } = useVeer();
   const [joinedCircles, setJoinedCircles] = useState<string[]>(["cir-ops", "cir-udyam"]);
   const [selectedCircle, setSelectedCircle] = useState<string>("all");
-  const [posts, setPosts] = useState<CommunityPost[]>(SEED_COMMUNITY_POSTS);
   const [salutedIds, setSalutedIds] = useState<string[]>([]);
 
   // New post form
@@ -35,49 +32,36 @@ export default function VeteranCommunityPage() {
     setJoinedCircles((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
-  const toggleSalute = (id: string) => {
+  const toggleSalute = async (id: string) => {
     if (salutedIds.includes(id)) return;
     setSalutedIds((prev) => [...prev, id]);
-    setPosts((prev) => prev.map((p) => (p.id === id ? { ...p, salutes: p.salutes + 1 } : p)));
+    await saluteCommunityPost(id);
   };
 
-  const handleCreatePost = (e: React.FormEvent) => {
+  const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
     setGuardError(null);
     setPostSuccess(null);
 
     if (!newTitle.trim() || !newBody.trim()) return;
 
-    const guardTitle = checkSensitiveContent(newTitle);
-    const guardBody = checkSensitiveContent(newBody);
-    if (guardTitle.blocked || guardBody.blocked) {
-      const reasons = [...guardTitle.reasons, ...guardBody.reasons];
-      setGuardError(
-        `Privacy Guard blocked posting: ${reasons.join("; ")}. Never mention unit names, postings, service numbers, or deployment locations.`
-      );
+    const res = await createCommunityPost({
+      circleId: newCircleId,
+      title: newTitle.trim(),
+      body: newBody.trim(),
+    });
+    if (!res.ok) {
+      setGuardError(res.error || "Could not publish post.");
       return;
     }
 
-    const created: CommunityPost = {
-      id: `post-${Date.now()}`,
-      circleId: newCircleId,
-      authorAlias: profile?.displayName || "Veteran Member",
-      rankGroup: profile?.rankGroup || "nco",
-      title: newTitle.trim(),
-      body: newBody.trim(),
-      salutes: 1,
-      repliesCount: 0,
-      createdAt: "Just now",
-    };
-
-    setPosts((prev) => [created, ...prev]);
     setNewTitle("");
     setNewBody("");
     setPostSuccess("Post published safely to your HomeFront Veteran Circle!");
   };
 
   const visiblePosts =
-    selectedCircle === "all" ? posts : posts.filter((p) => p.circleId === selectedCircle);
+    selectedCircle === "all" ? communityPosts : communityPosts.filter((p) => p.circleId === selectedCircle);
 
   return (
     <div className="space-y-8">

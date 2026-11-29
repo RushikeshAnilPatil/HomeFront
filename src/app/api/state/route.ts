@@ -1,19 +1,52 @@
 import { NextRequest, NextResponse } from "next/server";
+import { SEED_COMMUNITY_POSTS, SEED_MENTORS } from "@/data/community";
 import { readDb, writeDb } from "@/lib/localDb";
+import {
+  dbDeleteProfile,
+  dbGetAllState,
+  dbInsertCommunityPost,
+  dbInsertEmployerPledge,
+  dbInsertMentor,
+  dbInsertMentorRequest,
+  dbInsertOutdatedReport,
+  dbSalutePost,
+  dbUpsertProfile,
+  dbUpsertUser,
+} from "@/lib/neonDb";
 import { checkSensitiveContent } from "@/lib/privacyGuard";
-import { EmployerPledge, MentorRequest, OutdatedReport, VeteranProfile } from "@/types/veersetu";
+import {
+  AuthUser,
+  CommunityPost,
+  EmployerPledge,
+  MentorProfile,
+  MentorRequest,
+  OutdatedReport,
+  VeteranProfile,
+} from "@/types/veersetu";
 
 export async function GET() {
   try {
+    const neonState = await dbGetAllState();
+    if (neonState) {
+      return NextResponse.json({
+        ok: true,
+        backend: "neon-postgres",
+        ...neonState,
+      });
+    }
+
     const db = await readDb();
     return NextResponse.json({
       ok: true,
-      backend: process.env.NEXT_PUBLIC_SUPABASE_URL ? "supabase-configured+local" : "local-json-fallback",
+      backend: "local-json-fallback",
       outdatedReports: db.outdatedReports,
       mentorRequests: db.mentorRequests,
       employerPledges: db.employerPledges,
+      mentors: SEED_MENTORS,
+      communityPosts: SEED_COMMUNITY_POSTS,
     });
-  } catch {
+  } catch (err) {
+    console.error("GET /api/state error:", err);
     return NextResponse.json({ ok: false, error: "Failed to load state" }, { status: 500 });
   }
 }
@@ -21,7 +54,22 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const db = await readDb();
+    const hasNeon = Boolean(process.env.DATABASE_URL);
+
+    if (body.action === "save_user") {
+      const user = body.user as AuthUser;
+      const guard = checkSensitiveContent(`${user.displayName} ${user.identifier}`);
+      if (guard.blocked) {
+        return NextResponse.json(
+          { ok: false, blockedByPrivacyGuard: true, reasons: guard.reasons },
+          { status: 400 }
+        );
+      }
+      if (hasNeon) {
+        await dbUpsertUser(user);
+      }
+      return NextResponse.json({ ok: true, user });
+    }
 
     if (body.action === "save_profile") {
       const profile = body.profile as VeteranProfile;
@@ -43,9 +91,65 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
-      db.profiles[profile.id] = { ...profile, updatedAt: new Date().toISOString() };
-      await writeDb(db);
-      return NextResponse.json({ ok: true, profile: db.profiles[profile.id] });
+
+      const updated = { ...profile, updatedAt: new Date().toISOString() };
+      if (hasNeon) {
+        await dbUpsertProfile(updated);
+      } else {
+        const db = await readDb();
+        db.profiles[profile.id] = updated;
+        await writeDb(db);
+      }
+      return NextResponse.json({ ok: true, profile: updated });
+    }
+
+    if (body.action === "register_mentor") {
+      const mentor = body.mentor as MentorProfile;
+      const textToScan = [
+        mentor.alias,
+        mentor.targetRoleFamily,
+        mentor.businessFocus || "",
+        ...(mentor.topics || []).map((t) => t.en),
+      ].join(" ");
+      const guard = checkSensitiveContent(textToScan);
+      if (guard.blocked) {
+        return NextResponse.json(
+          { ok: false, blockedByPrivacyGuard: true, reasons: guard.reasons },
+          { status: 400 }
+        );
+      }
+
+      if (hasNeon) {
+        const mentors = await dbInsertMentor(mentor);
+        return NextResponse.json({ ok: true, mentor, mentors });
+      }
+      return NextResponse.json({ ok: true, mentor });
+    }
+
+    if (body.action === "create_community_post") {
+      const post = body.post as CommunityPost;
+      const guard = checkSensitiveContent(`${post.authorAlias} ${post.title} ${post.body}`);
+      if (guard.blocked) {
+        return NextResponse.json(
+          { ok: false, blockedByPrivacyGuard: true, reasons: guard.reasons },
+          { status: 400 }
+        );
+      }
+
+      if (hasNeon) {
+        const communityPosts = await dbInsertCommunityPost(post);
+        return NextResponse.json({ ok: true, post, communityPosts });
+      }
+      return NextResponse.json({ ok: true, post });
+    }
+
+    if (body.action === "salute_post") {
+      const postId = String(body.postId || "");
+      if (hasNeon && postId) {
+        const communityPosts = await dbSalutePost(postId);
+        return NextResponse.json({ ok: true, communityPosts });
+      }
+      return NextResponse.json({ ok: true });
     }
 
     if (body.action === "report_outdated") {
@@ -63,6 +167,11 @@ export async function POST(req: NextRequest) {
         reason: String(body.reason || "Marked outdated by user"),
         createdAt: new Date().toISOString(),
       };
+      if (hasNeon) {
+        const outdatedReports = await dbInsertOutdatedReport(report);
+        return NextResponse.json({ ok: true, report, outdatedReports });
+      }
+      const db = await readDb();
       db.outdatedReports.unshift(report);
       await writeDb(db);
       return NextResponse.json({ ok: true, report, outdatedReports: db.outdatedReports });
@@ -85,6 +194,11 @@ export async function POST(req: NextRequest) {
         createdAt: new Date().toISOString(),
         status: "Pending Review",
       };
+      if (hasNeon) {
+        const mentorRequests = await dbInsertMentorRequest(requestItem);
+        return NextResponse.json({ ok: true, request: requestItem, mentorRequests });
+      }
+      const db = await readDb();
       db.mentorRequests.unshift(requestItem);
       await writeDb(db);
       return NextResponse.json({ ok: true, request: requestItem, mentorRequests: db.mentorRequests });
@@ -103,13 +217,19 @@ export async function POST(req: NextRequest) {
       if (!pledge.organization || !pledge.sector) {
         return NextResponse.json({ ok: false, error: "Organization and sector required" }, { status: 400 });
       }
+      if (hasNeon) {
+        const employerPledges = await dbInsertEmployerPledge(pledge);
+        return NextResponse.json({ ok: true, pledge, employerPledges });
+      }
+      const db = await readDb();
       db.employerPledges.unshift(pledge);
       await writeDb(db);
       return NextResponse.json({ ok: true, pledge, employerPledges: db.employerPledges });
     }
 
     return NextResponse.json({ ok: false, error: "Unknown action" }, { status: 400 });
-  } catch {
+  } catch (err) {
+    console.error("POST /api/state error:", err);
     return NextResponse.json({ ok: false, error: "Invalid request" }, { status: 400 });
   }
 }
@@ -117,10 +237,16 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   try {
     const profileId = req.nextUrl.searchParams.get("profileId");
-    const db = await readDb();
-    if (profileId && db.profiles[profileId] && !db.profiles[profileId].isDemoUser) {
-      delete db.profiles[profileId];
-      await writeDb(db);
+    if (profileId) {
+      if (process.env.DATABASE_URL) {
+        await dbDeleteProfile(profileId);
+      } else {
+        const db = await readDb();
+        if (db.profiles[profileId] && !db.profiles[profileId].isDemoUser) {
+          delete db.profiles[profileId];
+          await writeDb(db);
+        }
+      }
     }
     return NextResponse.json({ ok: true });
   } catch {

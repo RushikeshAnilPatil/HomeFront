@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -23,7 +23,7 @@ export default function MentorsPage() {
   const {
     profile,
     authUser,
-    customMentors,
+    allMentorsFromDb,
     registerMentor,
     locale,
     logSevaHours,
@@ -57,7 +57,7 @@ export default function MentorsPage() {
   const [concernText, setConcernText] = useState("");
   const [concernSubmitted, setConcernSubmitted] = useState<string | null>(null);
 
-  const allMentors = useMemo(() => [...customMentors, ...SEED_MENTORS], [customMentors]);
+  const allMentors = allMentorsFromDb.length > 0 ? allMentorsFromDb : SEED_MENTORS;
   const roleFamilies = Array.from(new Set(allMentors.map((m) => m.targetRoleFamily)));
   const filteredMentors = allMentors.filter((m) => {
     if (tab !== "all" && m.mentorType !== tab) return false;
