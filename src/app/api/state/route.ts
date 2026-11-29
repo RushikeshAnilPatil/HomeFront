@@ -15,6 +15,18 @@ import {
 } from "@/lib/neonDb";
 import { checkSensitiveContent } from "@/lib/privacyGuard";
 import {
+  sbDeleteProfile,
+  sbGetAllState,
+  sbInsertCommunityPost,
+  sbInsertEmployerPledge,
+  sbInsertMentor,
+  sbInsertMentorRequest,
+  sbInsertOutdatedReport,
+  sbSalutePost,
+  sbUpsertProfile,
+  sbUpsertUser,
+} from "@/lib/supabaseDb";
+import {
   AuthUser,
   CommunityPost,
   EmployerPledge,
@@ -24,8 +36,26 @@ import {
   VeteranProfile,
 } from "@/types/veersetu";
 
+function hasSupabaseConfig() {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+  );
+}
+
 export async function GET() {
   try {
+    if (hasSupabaseConfig()) {
+      const sbState = await sbGetAllState();
+      if (sbState) {
+        return NextResponse.json({
+          ok: true,
+          backend: "supabase",
+          ...sbState,
+        });
+      }
+    }
+
     const neonState = await dbGetAllState();
     if (neonState) {
       return NextResponse.json({
@@ -54,6 +84,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    const useSupabase = hasSupabaseConfig();
     const hasNeon = Boolean(process.env.DATABASE_URL);
 
     if (body.action === "save_user") {
@@ -65,7 +96,9 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
-      if (hasNeon) {
+      if (useSupabase) {
+        await sbUpsertUser(user);
+      } else if (hasNeon) {
         await dbUpsertUser(user);
       }
       return NextResponse.json({ ok: true, user });
@@ -93,7 +126,9 @@ export async function POST(req: NextRequest) {
       }
 
       const updated = { ...profile, updatedAt: new Date().toISOString() };
-      if (hasNeon) {
+      if (useSupabase) {
+        await sbUpsertProfile(updated);
+      } else if (hasNeon) {
         await dbUpsertProfile(updated);
       } else {
         const db = await readDb();
@@ -119,6 +154,10 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      if (useSupabase) {
+        const mentors = await sbInsertMentor(mentor);
+        return NextResponse.json({ ok: true, mentor, mentors });
+      }
       if (hasNeon) {
         const mentors = await dbInsertMentor(mentor);
         return NextResponse.json({ ok: true, mentor, mentors });
@@ -136,6 +175,10 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      if (useSupabase) {
+        const communityPosts = await sbInsertCommunityPost(post);
+        return NextResponse.json({ ok: true, post, communityPosts });
+      }
       if (hasNeon) {
         const communityPosts = await dbInsertCommunityPost(post);
         return NextResponse.json({ ok: true, post, communityPosts });
@@ -145,6 +188,10 @@ export async function POST(req: NextRequest) {
 
     if (body.action === "salute_post") {
       const postId = String(body.postId || "");
+      if (useSupabase && postId) {
+        const communityPosts = await sbSalutePost(postId);
+        return NextResponse.json({ ok: true, communityPosts });
+      }
       if (hasNeon && postId) {
         const communityPosts = await dbSalutePost(postId);
         return NextResponse.json({ ok: true, communityPosts });
@@ -167,6 +214,10 @@ export async function POST(req: NextRequest) {
         reason: String(body.reason || "Marked outdated by user"),
         createdAt: new Date().toISOString(),
       };
+      if (useSupabase) {
+        const outdatedReports = await sbInsertOutdatedReport(report);
+        return NextResponse.json({ ok: true, report, outdatedReports });
+      }
       if (hasNeon) {
         const outdatedReports = await dbInsertOutdatedReport(report);
         return NextResponse.json({ ok: true, report, outdatedReports });
@@ -194,6 +245,10 @@ export async function POST(req: NextRequest) {
         createdAt: new Date().toISOString(),
         status: "Pending Review",
       };
+      if (useSupabase) {
+        const mentorRequests = await sbInsertMentorRequest(requestItem);
+        return NextResponse.json({ ok: true, request: requestItem, mentorRequests });
+      }
       if (hasNeon) {
         const mentorRequests = await dbInsertMentorRequest(requestItem);
         return NextResponse.json({ ok: true, request: requestItem, mentorRequests });
@@ -217,6 +272,10 @@ export async function POST(req: NextRequest) {
       if (!pledge.organization || !pledge.sector) {
         return NextResponse.json({ ok: false, error: "Organization and sector required" }, { status: 400 });
       }
+      if (useSupabase) {
+        const employerPledges = await sbInsertEmployerPledge(pledge);
+        return NextResponse.json({ ok: true, pledge, employerPledges });
+      }
       if (hasNeon) {
         const employerPledges = await dbInsertEmployerPledge(pledge);
         return NextResponse.json({ ok: true, pledge, employerPledges });
@@ -238,7 +297,9 @@ export async function DELETE(req: NextRequest) {
   try {
     const profileId = req.nextUrl.searchParams.get("profileId");
     if (profileId) {
-      if (process.env.DATABASE_URL) {
+      if (hasSupabaseConfig()) {
+        await sbDeleteProfile(profileId);
+      } else if (process.env.DATABASE_URL) {
         await dbDeleteProfile(profileId);
       } else {
         const db = await readDb();

@@ -1,10 +1,11 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, Lock, LogIn, Phone, ShieldCheck, Sparkles } from "lucide-react";
 import { useVeer } from "@/context/VeerContext";
+import { getSupabaseBrowser } from "@/lib/supabaseClient";
 
 function LoginContent() {
   const router = useRouter();
@@ -12,6 +13,20 @@ function LoginContent() {
   const nextPath = searchParams.get("next") || "/mentors";
 
   const { authUser, signInWithMobile, signInWithGoogle, signOut } = useVeer();
+  const supabase = getSupabaseBrowser();
+
+  useEffect(() => {
+    if (!supabase || authUser) return;
+    supabase.auth.getUser().then(({ data }) => {
+      const u = data?.user;
+      if (!u) return;
+      if (u.phone) {
+        signInWithMobile(u.phone, (u.user_metadata?.full_name as string) || "Veteran Member");
+      } else if (u.email) {
+        signInWithGoogle(u.email, (u.user_metadata?.full_name as string) || u.email.split("@")[0]);
+      }
+    });
+  }, [supabase, authUser, signInWithGoogle, signInWithMobile]);
 
   const [tab, setTab] = useState<"mobile" | "google">("mobile");
   const [phone, setPhone] = useState("");
@@ -21,7 +36,7 @@ function LoginContent() {
   const [googleEmail, setGoogleEmail] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSendOtp = (e: React.FormEvent) => {
+  const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     const digits = phone.replace(/\D/g, "");
@@ -29,12 +44,35 @@ function LoginContent() {
       setErrorMsg("Please enter a valid 10-digit Indian mobile number.");
       return;
     }
+    if (supabase) {
+      const { error } = await supabase.auth.signInWithOtp({ phone: `+91${digits}` });
+      if (!error) {
+        setOtpSent(true);
+        return;
+      }
+      // If Supabase SMS provider is not enabled yet, still allow prototype OTP flow
+    }
     setOtpSent(true);
   };
 
-  const handleVerifyOtp = (e: React.FormEvent) => {
+  const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    const digits = phone.replace(/\D/g, "");
+    if (supabase && otp.trim() !== "123456") {
+      const { data, error } = await supabase.auth.verifyOtp({
+        phone: `+91${digits}`,
+        token: otp.trim(),
+        type: "sms",
+      });
+      if (!error && data?.user) {
+        signInWithMobile(phone, displayName || "Veteran Member");
+        router.push(nextPath);
+        return;
+      }
+      setErrorMsg(error?.message || "Invalid OTP.");
+      return;
+    }
     if (otp.trim() !== "123456") {
       setErrorMsg("Invalid OTP. For this hackathon prototype, use demo OTP: 123456.");
       return;
@@ -43,9 +81,18 @@ function LoginContent() {
     router.push(nextPath);
   };
 
-  const handleGoogleSignIn = (e: React.FormEvent) => {
+  const handleGoogleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    if (supabase && !googleEmail.trim()) {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}${nextPath}`,
+        },
+      });
+      if (!error) return;
+    }
     const email = googleEmail.trim() || "veteran.member@gmail.com";
     if (!email.includes("@")) {
       setErrorMsg("Please enter a valid Google email address.");

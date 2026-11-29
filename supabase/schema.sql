@@ -1,8 +1,19 @@
--- VeerSetu Supabase Schema & Row-Level Security (RLS)
--- Optional: VeerSetu runs out-of-the-box with local JSON/SQLite-style fallback when Supabase env vars are omitted.
+-- VeerSeva Supabase Schema & Row-Level Security (RLS)
+-- Run this once in your Supabase Project -> SQL Editor.
+-- Note: Data minimisation is enforced by schema — NO columns for service_number, unit_name, posting, or deployment_location.
 
 create extension if not exists "pgcrypto";
 
+-- 1. Signed-in Users (Mobile OTP / Google OAuth)
+create table if not exists public.hf_users (
+  id text primary key,
+  display_name text not null,
+  provider text not null check (provider in ('mobile_otp', 'google')),
+  identifier text not null,
+  signed_in_at timestamptz not null default now()
+);
+
+-- 2. Structured Veteran Profiles (Supabase Auth RLS-protected)
 create table if not exists public.veteran_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null,
@@ -12,7 +23,7 @@ create table if not exists public.veteran_profiles (
   service_function text not null,
   certifications text[] default '{}',
   interests text[] default '{}',
-  preferred_language text not null default 'en' check (preferred_language in ('en', 'hi', 'mr')),
+  preferred_language text not null default 'en' check (preferred_language in ('en', 'hi', 'mr', 'ta', 'te', 'kn', 'bn', 'pa')),
   visibility text not null default 'private' check (visibility in ('private', 'mentors', 'employers')),
   family_view_enabled boolean not null default false,
   include_lower_level_opt_in boolean not null default false,
@@ -26,8 +37,6 @@ create table if not exists public.veteran_profiles (
   onboarding_complete boolean not null default false,
   updated_at timestamptz not null default now()
 );
-
--- Data minimisation: Notice there are NO columns for service_number, unit_name, posting, or deployment_location.
 
 alter table public.veteran_profiles enable row level security;
 
@@ -46,6 +55,57 @@ create policy "Veterans update own profile"
 create policy "Veterans delete own profile"
   on public.veteran_profiles for delete
   using (auth.uid() = id);
+
+-- 3. App State Tables (used by /api/state backend)
+create table if not exists public.hf_profiles (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.hf_mentors (
+  id text primary key,
+  data jsonb not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.hf_community_posts (
+  id text primary key,
+  data jsonb not null,
+  salutes integer not null default 1,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.hf_mentor_requests (
+  id text primary key,
+  data jsonb not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.hf_outdated_reports (
+  id text primary key,
+  data jsonb not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.hf_employer_pledges (
+  id text primary key,
+  data jsonb not null,
+  created_at timestamptz not null default now()
+);
+
+-- Enable RLS on app tables (service_role bypasses RLS on server; public read for directory/community)
+alter table public.hf_users enable row level security;
+alter table public.hf_profiles enable row level security;
+alter table public.hf_mentors enable row level security;
+alter table public.hf_community_posts enable row level security;
+alter table public.hf_mentor_requests enable row level security;
+alter table public.hf_outdated_reports enable row level security;
+alter table public.hf_employer_pledges enable row level security;
+
+create policy "Public read mentors" on public.hf_mentors for select using (true);
+create policy "Public read community posts" on public.hf_community_posts for select using (true);
+create policy "Public read employer pledges" on public.hf_employer_pledges for select using (true);
 
 -- Anonymised aggregate view enforcing k-anonymity (cohort >= 10)
 create or replace view public.partner_cohort_aggregates as
