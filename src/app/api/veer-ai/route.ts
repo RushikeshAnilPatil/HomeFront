@@ -218,30 +218,41 @@ Rules:
 
   try {
     if (geminiKey) {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${geminiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: "user", parts: [{ text: message }] }],
-            generationConfig: { maxOutputTokens: 512, temperature: 0.4 },
-          }),
+      const models = [
+        "gemini-3.8-flash",
+        "gemini-flash-latest",
+        "gemini-flash-lite-latest",
+        "gemini-3-flash-preview",
+      ];
+      for (const model of models) {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+            geminiKey
+          )}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: "user", parts: [{ text: message }] }],
+              generationConfig: { maxOutputTokens: 512, temperature: 0.4 },
+            }),
+          }
+        );
+        if (!res.ok) continue;
+        const data = await res.json();
+        const text: string =
+          data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        if (text) {
+          return {
+            reply: text,
+            providerUsed: "gemini",
+            mode,
+            citations: [
+              { source: "VeerSeva Verified Seed Data", lastVerified: "2026-11-29" },
+            ],
+          };
         }
-      );
-      const data = await res.json();
-      const text: string =
-        data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      if (text) {
-        return {
-          reply: text,
-          providerUsed: "gemini",
-          mode,
-          citations: [
-            { source: "VeerSetu Verified Seed Data", lastVerified: "2025-01-01" },
-          ],
-        };
       }
     }
 
