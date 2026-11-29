@@ -193,6 +193,14 @@ export interface CommunityCircle {
   rankFriendly: RankGroup[];
 }
 
+export interface CommunityReply {
+  id: string;
+  authorAlias: string;
+  rankGroup: RankGroup;
+  body: string;
+  createdAt: string;
+}
+
 export interface CommunityPost {
   id: string;
   circleId: string;
@@ -202,6 +210,7 @@ export interface CommunityPost {
   body: string;
   salutes: number;
   repliesCount: number;
+  replies?: CommunityReply[];
   createdAt: string;
 }
 

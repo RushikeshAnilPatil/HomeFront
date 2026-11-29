@@ -9,6 +9,7 @@ import {
   dbInsertMentor,
   dbInsertMentorRequest,
   dbInsertOutdatedReport,
+  dbReplyToPost,
   dbSalutePost,
   dbUpsertProfile,
   dbUpsertUser,
@@ -22,6 +23,7 @@ import {
   sbInsertMentor,
   sbInsertMentorRequest,
   sbInsertOutdatedReport,
+  sbReplyToPost,
   sbSalutePost,
   sbUpsertProfile,
   sbUpsertUser,
@@ -29,6 +31,7 @@ import {
 import {
   AuthUser,
   CommunityPost,
+  CommunityReply,
   EmployerPledge,
   MentorProfile,
   MentorRequest,
@@ -197,6 +200,27 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true, communityPosts });
       }
       return NextResponse.json({ ok: true });
+    }
+
+    if (body.action === "reply_to_post") {
+      const postId = String(body.postId || "");
+      const reply = body.reply as CommunityReply;
+      const guard = checkSensitiveContent(`${reply.authorAlias} ${reply.body}`);
+      if (guard.blocked) {
+        return NextResponse.json(
+          { ok: false, blockedByPrivacyGuard: true, reasons: guard.reasons },
+          { status: 400 }
+        );
+      }
+      if (useSupabase && postId) {
+        const communityPosts = await sbReplyToPost(postId, reply);
+        return NextResponse.json({ ok: true, communityPosts });
+      }
+      if (hasNeon && postId) {
+        const communityPosts = await dbReplyToPost(postId, reply);
+        return NextResponse.json({ ok: true, communityPosts });
+      }
+      return NextResponse.json({ ok: true, reply });
     }
 
     if (body.action === "report_outdated") {

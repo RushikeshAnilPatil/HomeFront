@@ -7,6 +7,7 @@ import {
 import {
   AuthUser,
   CommunityPost,
+  CommunityReply,
   EmployerPledge,
   MentorProfile,
   MentorRequest,
@@ -143,6 +144,35 @@ export async function sbSalutePost(postId: string) {
     .single();
   const nextSalutes = ((existing?.salutes as number) ?? 0) + 1;
   await sb.from("hf_community_posts").update({ salutes: nextSalutes }).eq("id", postId);
+  const { data } = await sb
+    .from("hf_community_posts")
+    .select("data, salutes")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  return (data || []).map((r) => ({
+    ...(r.data as CommunityPost),
+    salutes: r.salutes as number,
+  }));
+}
+
+export async function sbReplyToPost(postId: string, reply: CommunityReply) {
+  const sb = getSupabaseServer();
+  if (!sb) return null;
+  const { data: existing } = await sb
+    .from("hf_community_posts")
+    .select("data")
+    .eq("id", postId)
+    .single();
+  if (existing?.data) {
+    const postData = existing.data as CommunityPost;
+    const prevReplies = Array.isArray(postData.replies) ? postData.replies : [];
+    const updatedPost: CommunityPost = {
+      ...postData,
+      replies: [...prevReplies, reply],
+      repliesCount: (postData.repliesCount || 0) + 1,
+    };
+    await sb.from("hf_community_posts").update({ data: updatedPost }).eq("id", postId);
+  }
   const { data } = await sb
     .from("hf_community_posts")
     .select("data, salutes")

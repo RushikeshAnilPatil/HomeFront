@@ -7,6 +7,7 @@ import {
 import {
   AuthUser,
   CommunityPost,
+  CommunityReply,
   EmployerPledge,
   MentorProfile,
   MentorRequest,
@@ -211,6 +212,28 @@ export async function dbSalutePost(postId: string) {
     SET salutes = salutes + 1
     WHERE id = ${postId}
   `;
+  const rows = await sql`SELECT data, salutes FROM hf_community_posts ORDER BY created_at DESC LIMIT 100`;
+  return rows.map((r) => ({ ...(r.data as CommunityPost), salutes: r.salutes as number }));
+}
+
+export async function dbReplyToPost(postId: string, reply: CommunityReply) {
+  const sql = await ensureNeonSchema();
+  if (!sql) return null;
+  const existing = await sql`SELECT data FROM hf_community_posts WHERE id = ${postId}`;
+  if (existing[0]?.data) {
+    const postData = existing[0].data as CommunityPost;
+    const prevReplies = Array.isArray(postData.replies) ? postData.replies : [];
+    const updatedPost: CommunityPost = {
+      ...postData,
+      replies: [...prevReplies, reply],
+      repliesCount: (postData.repliesCount || 0) + 1,
+    };
+    await sql`
+      UPDATE hf_community_posts
+      SET data = ${JSON.stringify(updatedPost)}::jsonb
+      WHERE id = ${postId}
+    `;
+  }
   const rows = await sql`SELECT data, salutes FROM hf_community_posts ORDER BY created_at DESC LIMIT 100`;
   return rows.map((r) => ({ ...(r.data as CommunityPost), salutes: r.salutes as number }));
 }

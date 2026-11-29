@@ -11,6 +11,7 @@ import { checkSensitiveContent } from "@/lib/privacyGuard";
 import {
   AuthUser,
   CommunityPost,
+  CommunityReply,
   EmployerPledge,
   KnowledgeAuditScores,
   Locale,
@@ -32,7 +33,14 @@ interface VeerContextValue {
     circleId: string;
     title: string;
     body: string;
+    authorAlias?: string;
   }) => Promise<{ ok: boolean; error?: string }>;
+  replyToCommunityPost: (
+    postId: string,
+    body: string,
+    authorAlias?: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  refreshCommunity: () => Promise<void>;
   saluteCommunityPost: (postId: string) => Promise<void>;
   signInWithMobile: (phone: string, displayName?: string) => void;
   signInWithGoogle: (email: string, displayName?: string) => void;
@@ -559,11 +567,13 @@ export function VeerProvider({ children }: { children: React.ReactNode }) {
   );
 
   const createCommunityPost = useCallback(
-    async (payload: { circleId: string; title: string; body: string }) => {
-      if (!authUser) {
-        return { ok: false, error: "Please sign in first to publish a post." };
-      }
-      const guard = checkSensitiveContent(`${payload.title} ${payload.body}`);
+    async (payload: { circleId: string; title: string; body: string; authorAlias?: string }) => {
+      const alias =
+        payload.authorAlias?.trim() ||
+        profile?.displayName ||
+        authUser?.displayName ||
+        "Veteran Member";
+      const guard = checkSensitiveContent(`${alias} ${payload.title} ${payload.body}`);
       if (guard.blocked) {
         return {
           ok: false,
@@ -573,12 +583,13 @@ export function VeerProvider({ children }: { children: React.ReactNode }) {
       const post: CommunityPost = {
         id: `post-${Date.now()}`,
         circleId: payload.circleId,
-        authorAlias: profile?.displayName || authUser.displayName,
+        authorAlias: alias,
         rankGroup: profile?.rankGroup || "nco",
         title: payload.title.trim(),
         body: payload.body.trim(),
         salutes: 1,
         repliesCount: 0,
+        replies: [],
         createdAt: "Just now",
       };
       try {
@@ -601,8 +612,85 @@ export function VeerProvider({ children }: { children: React.ReactNode }) {
       }
       return { ok: true };
     },
-    [authUser, profile?.displayName, profile?.rankGroup]
+    [authUser?.displayName, profile?.displayName, profile?.rankGroup]
   );
+
+  const replyToCommunityPost = useCallback(
+    async (postId: string, body: string, authorAlias?: string) => {
+      const alias =
+        authorAlias?.trim() ||
+        profile?.displayName ||
+        authUser?.displayName ||
+        "Veteran Member";
+      const guard = checkSensitiveContent(`${alias} ${body}`);
+      if (guard.blocked) {
+        return {
+          ok: false,
+          error: `Privacy Guard blocked reply: ${guard.reasons.join("; ")}. Never mention unit names, postings, or service numbers.`,
+        };
+      }
+      const reply: CommunityReply = {
+        id: `rep-${Date.now()}`,
+        authorAlias: alias,
+        rankGroup: profile?.rankGroup || "nco",
+        body: body.trim(),
+        createdAt: "Just now",
+      };
+      try {
+        const res = await fetch("/api/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "reply_to_post", postId, reply }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          return { ok: false, error: data?.reasons?.join("; ") || "Blocked by privacy guard" };
+        }
+        if (Array.isArray(data.communityPosts)) {
+          setCommunityPosts(data.communityPosts);
+        } else {
+          setCommunityPosts((prev) =>
+            prev.map((p) =>
+              p.id === postId
+                ? {
+                    ...p,
+                    replies: [...(p.replies || []), reply],
+                    repliesCount: (p.repliesCount || 0) + 1,
+                  }
+                : p
+            )
+          );
+        }
+      } catch {
+        setCommunityPosts((prev) =>
+          prev.map((p) =>
+            p.id === postId
+              ? {
+                  ...p,
+                  replies: [...(p.replies || []), reply],
+                  repliesCount: (p.repliesCount || 0) + 1,
+                }
+              : p
+          )
+        );
+      }
+      return { ok: true };
+    },
+    [authUser?.displayName, profile?.displayName, profile?.rankGroup]
+  );
+
+  const refreshCommunity = useCallback(async () => {
+    try {
+      const res = await fetch("/api/state");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.ok && Array.isArray(data.communityPosts)) {
+        setCommunityPosts(data.communityPosts);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const saluteCommunityPost = useCallback(async (postId: string) => {
     setCommunityPosts((prev) =>
@@ -633,6 +721,8 @@ export function VeerProvider({ children }: { children: React.ReactNode }) {
         communityPosts,
         dbBackend,
         createCommunityPost,
+        replyToCommunityPost,
+        refreshCommunity,
         saluteCommunityPost,
         signInWithMobile,
         signInWithGoogle,
