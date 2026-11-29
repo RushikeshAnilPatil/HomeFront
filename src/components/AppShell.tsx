@@ -34,6 +34,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { href: "/", label: pickText(UI_STRINGS.navHome, locale) },
+    { href: "/pre-retirement", label: pickText(UI_STRINGS.navPreRetire, locale) },
     { href: "/onboarding", label: pickText(UI_STRINGS.navOnboarding, locale) },
     { href: "/my-bridge", label: pickText(UI_STRINGS.navMyBridge, locale) },
     { href: "/pathways", label: pickText(UI_STRINGS.navPathways, locale) },

@@ -288,7 +288,27 @@ export default function LandingPage() {
 
       {/* Holistic SecondMission Pillars: Finance, Business Mentors, Community, Mental Health */}
       <section className="space-y-4">
-        <h2 className="font-geo text-3xl text-black">Complete Support Ecosystem</h2>
+        <div className="paper-card rounded-2xl p-5 bg-[#A8E0F0]/25 border-2 border-[#0B4DA2] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="rounded-full bg-[#A6D60B] px-2.5 py-0.5 text-[11px] font-bold text-black">
+              Retiring Within 1 Year?
+            </span>
+            <h2 className="font-geo text-2xl sm:text-3xl text-black">
+              12-Month Pre-Retirement Transition Planner
+            </h2>
+            <p className="text-xs sm:text-sm text-zinc-700">
+              Use our interactive quarter-by-quarter countdown (12–9m, 8–6m, 5–3m, 2–0m) to lock in DGR courses, financial runway, SPARSH/ECHS, and mentors before exit.
+            </p>
+          </div>
+          <Link
+            href="/pre-retirement"
+            className="shrink-0 rounded-xl bg-[#0B4DA2] px-5 py-3 text-sm font-bold text-white hover:bg-[#093d82] text-center"
+          >
+            Plan Your 12 Months →
+          </Link>
+        </div>
+
+        <h2 className="font-geo text-3xl text-black pt-2">Complete Support Ecosystem</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Link href="/finance" className="paper-card rounded-2xl p-5 space-y-2 hover:border-[#0B4DA2] transition">
             <span className="rounded-full bg-[#A8E0F0] px-2.5 py-0.5 text-[11px] font-bold text-zinc-900">
