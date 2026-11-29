@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Download, ExternalLink, Eye, Heart, Lock, Mail, ShieldCheck, Trash2 } from "lucide-react";
+import { SainikLocatorCard } from "@/components/SainikLocatorCard";
 import { useVeer } from "@/context/VeerContext";
 import { TRUSTED_PORTALS } from "@/data/community";
 import { BRIDGE_COURSES } from "@/data/courses";
@@ -259,6 +260,9 @@ export default function ProfilePage() {
           </section>
         </div>
       )}
+
+      {/* Zila Sainik Board & ECHS Directory */}
+      <SainikLocatorCard />
 
       {/* Creator Contact & Trusted Government Portals */}
       <section className="paper-card rounded-3xl p-6 sm:p-8 space-y-5">

@@ -11,6 +11,7 @@ import {
   Sparkles,
   Wind,
 } from "lucide-react";
+import { SainikLocatorCard } from "@/components/SainikLocatorCard";
 import { useVeer } from "@/context/VeerContext";
 import { TRUSTED_PORTALS } from "@/data/community";
 import { pickText } from "@/lib/i18n";
@@ -281,6 +282,9 @@ export default function MentalHealthPage() {
           </span>
         </div>
       </section>
+
+      {/* District-Level Zila Sainik Board & ECHS Directory */}
+      <SainikLocatorCard />
     </div>
   );
 }
