@@ -1,0 +1,16 @@
+{
+  "name": "VeerSetu — SecondMission",
+  "short_name": "VeerSetu",
+  "description": "A bridge for those who bridged us. Free rank-aware transition platform for Indian defence veterans.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EDEDED",
+  "theme_color": "#0B4DA2",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

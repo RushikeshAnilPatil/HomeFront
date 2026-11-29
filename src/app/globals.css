@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+:root {
+  --paper-bg: #efefef;
+  --paper-card: #fbfaf7;
+  --ink-black: #111111;
+  --accent-blue: #0b4da2;
+  --accent-lime: #a6d60b;
+  --accent-sky: #a8e0f0;
+  --accent-teal: #1f5c66;
+}
+
+html {
+  font-size: 16px;
+}
+
+html.large-text-mode {
+  font-size: 19px;
+}
+
+body {
+  font-family: var(--font-open-sans), system-ui, -apple-system, sans-serif;
+  color: var(--ink-black);
+  background-color: var(--paper-bg);
+  /* Light grey paper texture (#EDEDED to #F3F3F3) with subtle grain and tiny specks */
+  background-image:
+    radial-gradient(rgba(17, 17, 17, 0.065) 1px, transparent 0),
+    radial-gradient(rgba(31, 92, 102, 0.05) 0.8px, transparent 0),
+    linear-gradient(135deg, #ededed 0%, #f3f3f3 50%, #ebebeb 100%);
+  background-size: 26px 26px, 41px 41px, 100% 100%;
+  background-position: 0 0, 11px 17px, 0 0;
+  min-height: 100vh;
+}
+
+.font-geo {
+  font-family: var(--font-geo), monospace, sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.paper-card {
+  background-color: var(--paper-card);
+  border: 1px solid #d4d4d8;
+  box-shadow: 0 4px 16px rgba(17, 17, 17, 0.05);
+}
+
+/* Strong WCAG AA keyboard focus indicators */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #0b4da2;
+  outline-offset: 2px;
+}
