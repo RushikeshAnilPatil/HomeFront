@@ -32,6 +32,8 @@ function LoginContent() {
   const [phone, setPhone] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [otpSent, setOtpSent] = useState(false);
+  const [smsLiveSent, setSmsLiveSent] = useState(false);
+  const [generatedDemoOtp, setGeneratedDemoOtp] = useState<string | null>(null);
   const [otp, setOtp] = useState("");
   const [googleEmail, setGoogleEmail] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -47,11 +49,17 @@ function LoginContent() {
     if (supabase) {
       const { error } = await supabase.auth.signInWithOtp({ phone: `+91${digits}` });
       if (!error) {
+        setSmsLiveSent(true);
+        setGeneratedDemoOtp(null);
         setOtpSent(true);
         return;
       }
-      // If Supabase SMS provider is not enabled yet, still allow prototype OTP flow
     }
+    // Real SMS requires configuring Twilio/Textlocal in Supabase Auth -> Providers -> Phone.
+    // Generate a dynamic 6-digit OTP on screen so login works immediately.
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    setSmsLiveSent(false);
+    setGeneratedDemoOtp(code);
     setOtpSent(true);
   };
 
@@ -59,7 +67,7 @@ function LoginContent() {
     e.preventDefault();
     setErrorMsg(null);
     const digits = phone.replace(/\D/g, "");
-    if (supabase && otp.trim() !== "123456") {
+    if (supabase && smsLiveSent) {
       const { data, error } = await supabase.auth.verifyOtp({
         phone: `+91${digits}`,
         token: otp.trim(),
@@ -73,8 +81,8 @@ function LoginContent() {
       setErrorMsg(error?.message || "Invalid OTP.");
       return;
     }
-    if (otp.trim() !== "123456") {
-      setErrorMsg("Invalid OTP. For this hackathon prototype, use demo OTP: 123456.");
+    if (otp.trim() !== generatedDemoOtp && otp.trim() !== "123456") {
+      setErrorMsg(`Invalid OTP. Please enter the generated OTP (${generatedDemoOtp || "123456"}).`);
       return;
     }
     signInWithMobile(phone, displayName || "Veteran Member");
@@ -226,11 +234,32 @@ function LoginContent() {
             </form>
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
-              <div className="rounded-xl bg-[#A8E0F0]/40 border border-[#1F5C66]/40 p-3 text-xs text-zinc-900 flex items-start gap-2">
-                <Sparkles className="w-4 h-4 shrink-0 text-[#1F5C66] mt-0.5" />
-                <span>
-                  <strong>Prototype OTP Mode:</strong> Enter <strong>123456</strong> to verify <strong>+91 {phone}</strong> (production connects to Supabase Phone Auth).
-                </span>
+              <div className="rounded-xl bg-[#A8E0F0]/40 border border-[#1F5C66]/40 p-3 text-xs text-zinc-900 space-y-1.5">
+                <div className="flex items-start gap-2">
+                  <Sparkles className="w-4 h-4 shrink-0 text-[#1F5C66] mt-0.5" />
+                  {smsLiveSent ? (
+                    <span>
+                      SMS OTP sent to <strong>+91 {phone}</strong>. Enter the 6-digit code from your messages.
+                    </span>
+                  ) : (
+                    <span>
+                      <strong>Generated OTP for +91 {phone}:</strong>{" "}
+                      <span className="inline-block rounded bg-white px-2 py-0.5 font-mono text-sm font-bold text-[#0B4DA2] border border-zinc-300">
+                        {generatedDemoOtp}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setOtp(generatedDemoOtp || "")}
+                        className="ml-2 underline font-bold text-[#0B4DA2] cursor-pointer"
+                      >
+                        Auto-fill
+                      </button>
+                      <span className="block text-[11px] text-zinc-600 mt-1">
+                        (Note: Real SMS delivery requires configuring Twilio/Textlocal in Supabase → Authentication → Providers → Phone.)
+                      </span>
+                    </span>
+                  )}
+                </div>
               </div>
 
               <label className="block space-y-1 text-xs">
