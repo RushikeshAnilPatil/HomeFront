@@ -18,7 +18,7 @@ import { checkSensitiveContent } from "@/lib/privacyGuard";
 import { CommunityPost } from "@/types/veersetu";
 
 export default function VeteranCommunityPage() {
-  const { profile, locale } = useVeer();
+  const { profile, authUser, locale } = useVeer();
   const [joinedCircles, setJoinedCircles] = useState<string[]>(["cir-ops", "cir-udyam"]);
   const [selectedCircle, setSelectedCircle] = useState<string>("all");
   const [posts, setPosts] = useState<CommunityPost[]>(SEED_COMMUNITY_POSTS);
@@ -297,12 +297,21 @@ export default function VeteranCommunityPage() {
               </div>
             )}
 
-            <button
-              type="submit"
-              className="w-full rounded-xl bg-[#0B4DA2] py-2.5 text-sm font-bold text-white hover:bg-[#093d82] cursor-pointer"
-            >
-              Publish to Veteran Circle
-            </button>
+            {authUser ? (
+              <button
+                type="submit"
+                className="w-full rounded-xl bg-[#0B4DA2] py-2.5 text-sm font-bold text-white hover:bg-[#093d82] cursor-pointer"
+              >
+                Publish to Veteran Circle
+              </button>
+            ) : (
+              <Link
+                href="/login?next=/community"
+                className="block w-full text-center rounded-xl bg-[#0B4DA2] py-2.5 text-sm font-bold text-white hover:bg-[#093d82]"
+              >
+                Sign In (Mobile OTP / Google) to Post
+              </Link>
+            )}
           </form>
         </div>
       </section>

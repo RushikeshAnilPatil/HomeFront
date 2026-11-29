@@ -4,9 +4,11 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { DEMO_PROFILES, DIGNITY_PLEDGE_EMPLOYERS } from "@/data/community";
 import { checkSensitiveContent } from "@/lib/privacyGuard";
 import {
+  AuthUser,
   EmployerPledge,
   KnowledgeAuditScores,
   Locale,
+  MentorProfile,
   MentorRequest,
   OutdatedReport,
   RankGroup,
@@ -15,6 +17,20 @@ import {
 
 interface VeerContextValue {
   profile: VeteranProfile | null;
+  authUser: AuthUser | null;
+  customMentors: MentorProfile[];
+  signInWithMobile: (phone: string, displayName?: string) => void;
+  signInWithGoogle: (email: string, displayName?: string) => void;
+  signOut: () => void;
+  registerMentor: (payload: {
+    alias: string;
+    mentorType: MentorProfile["mentorType"];
+    rankBackground: RankGroup;
+    targetRoleFamily: string;
+    businessFocus?: string;
+    languages: Locale[];
+    topicText: string;
+  }) => Promise<{ ok: boolean; error?: string }>;
   locale: Locale;
   setLocale: (loc: Locale) => void;
   largeText: boolean;
@@ -60,9 +76,13 @@ const LS_PROFILE_KEY = "veersetu_profile_v1";
 const LS_LOCALE_KEY = "veersetu_locale_v1";
 const LS_LARGE_TEXT_KEY = "veersetu_large_text_v1";
 const LS_OFFLINE_CACHE_KEY = "veersetu_offline_bundle_v1";
+const LS_AUTH_USER_KEY = "homefront_auth_user_v1";
+const LS_CUSTOM_MENTORS_KEY = "homefront_custom_mentors_v1";
 
 export function VeerProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<VeteranProfile | null>(null);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [customMentors, setCustomMentors] = useState<MentorProfile[]>([]);
   const [locale, setLocaleState] = useState<Locale>("en");
   const [largeText, setLargeTextState] = useState(false);
   const [talkToHumanOpen, setTalkToHumanOpen] = useState(false);
@@ -79,8 +99,16 @@ export function VeerProvider({ children }: { children: React.ReactNode }) {
         setProfile(JSON.parse(savedProfile) as VeteranProfile);
       }
       const savedLocale = localStorage.getItem(LS_LOCALE_KEY) as Locale | null;
-      if (savedLocale && ["en", "hi", "mr"].includes(savedLocale)) {
+      if (savedLocale && ["en", "hi", "mr", "ta", "te", "kn", "bn", "pa"].includes(savedLocale)) {
         setLocaleState(savedLocale);
+      }
+      const savedAuth = localStorage.getItem(LS_AUTH_USER_KEY);
+      if (savedAuth) {
+        setAuthUser(JSON.parse(savedAuth) as AuthUser);
+      }
+      const savedMentors = localStorage.getItem(LS_CUSTOM_MENTORS_KEY);
+      if (savedMentors) {
+        setCustomMentors(JSON.parse(savedMentors) as MentorProfile[]);
       }
       const savedLarge = localStorage.getItem(LS_LARGE_TEXT_KEY);
       if (savedLarge === "true") {
@@ -376,10 +404,118 @@ export function VeerProvider({ children }: { children: React.ReactNode }) {
     setMentorRequests([]);
   }, [persistLocalProfile, profile?.id]);
 
+  const signInWithMobile = useCallback((phone: string, displayName?: string) => {
+    const clean = phone.replace(/\D/g, "").slice(-10);
+    const masked = clean.length === 10 ? `+91 ${clean.slice(0, 2)}XXXXXX${clean.slice(-2)}` : phone;
+    const user: AuthUser = {
+      id: `auth-mob-${clean || Date.now()}`,
+      displayName: displayName?.trim() || "Veteran Member",
+      provider: "mobile_otp",
+      identifier: masked,
+      signedInAt: new Date().toISOString(),
+    };
+    setAuthUser(user);
+    try {
+      localStorage.setItem(LS_AUTH_USER_KEY, JSON.stringify(user));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const signInWithGoogle = useCallback((email: string, displayName?: string) => {
+    const user: AuthUser = {
+      id: `auth-goog-${Date.now()}`,
+      displayName: displayName?.trim() || email.split("@")[0] || "Veteran Member",
+      provider: "google",
+      identifier: email,
+      signedInAt: new Date().toISOString(),
+    };
+    setAuthUser(user);
+    try {
+      localStorage.setItem(LS_AUTH_USER_KEY, JSON.stringify(user));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const signOut = useCallback(() => {
+    setAuthUser(null);
+    try {
+      localStorage.removeItem(LS_AUTH_USER_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const registerMentor = useCallback(
+    async (payload: {
+      alias: string;
+      mentorType: MentorProfile["mentorType"];
+      rankBackground: RankGroup;
+      targetRoleFamily: string;
+      businessFocus?: string;
+      languages: Locale[];
+      topicText: string;
+    }) => {
+      if (!authUser) {
+        return { ok: false, error: "Please sign in with Mobile OTP or Google first to register as a mentor." };
+      }
+      const guardAlias = checkSensitiveContent(payload.alias);
+      const guardTopic = checkSensitiveContent(payload.topicText);
+      const guardFocus = payload.businessFocus ? checkSensitiveContent(payload.businessFocus) : { blocked: false, reasons: [] };
+      if (guardAlias.blocked || guardTopic.blocked || guardFocus.blocked) {
+        const reasons = [...guardAlias.reasons, ...guardTopic.reasons, ...guardFocus.reasons];
+        return {
+          ok: false,
+          error: `Privacy Guard blocked registration: ${reasons.join("; ")}. Never mention unit names, postings, or service numbers.`,
+        };
+      }
+
+      const newMentor: MentorProfile = {
+        id: `mtr-user-${Date.now()}`,
+        alias: payload.alias.trim(),
+        mentorType: payload.mentorType,
+        rankBackground: payload.rankBackground,
+        targetRoleFamily: payload.targetRoleFamily.trim(),
+        businessFocus: payload.businessFocus?.trim() || undefined,
+        transitionStage: "Established 2+ yrs",
+        languages: payload.languages.length > 0 ? payload.languages : ["en"],
+        topics: [
+          {
+            en: payload.topicText.trim(),
+            hi: payload.topicText.trim(),
+            mr: payload.topicText.trim(),
+          },
+        ],
+        sevaHoursContributed: 0,
+        verifiedBridgeMember: true,
+        isUserRegistered: true,
+      };
+
+      setCustomMentors((prev) => {
+        const next = [newMentor, ...prev];
+        try {
+          localStorage.setItem(LS_CUSTOM_MENTORS_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+      return { ok: true };
+    },
+    [authUser]
+  );
+
   return (
     <VeerContext.Provider
       value={{
         profile,
+        authUser,
+        customMentors,
+        signInWithMobile,
+        signInWithGoogle,
+        signOut,
+        registerMentor,
         locale,
         setLocale,
         largeText,

@@ -1,24 +1,30 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   Award,
   CheckCircle2,
   Flag,
   HeartHandshake,
+  Lock,
   ShieldCheck,
+  UserPlus,
   Users,
 } from "lucide-react";
 import { useVeer } from "@/context/VeerContext";
 import { SEED_MENTORS } from "@/data/community";
-import { pickText } from "@/lib/i18n";
+import { pickText, SUPPORTED_LOCALES } from "@/lib/i18n";
 import { checkSensitiveContent } from "@/lib/privacyGuard";
-import { MentorProfile } from "@/types/veersetu";
+import { Locale, MentorProfile, RankGroup } from "@/types/veersetu";
 
 export default function MentorsPage() {
   const {
     profile,
+    authUser,
+    customMentors,
+    registerMentor,
     locale,
     logSevaHours,
     requestMentor,
@@ -36,11 +42,24 @@ export default function MentorsPage() {
   const [sevaTopic, setSevaTopic] = useState("Leadership & Crisis Thinking (Student Circle)");
   const [showCertificate, setShowCertificate] = useState(false);
 
+  // Mentor registration state
+  const [showRegisterForm, setShowRegisterForm] = useState(false);
+  const [regAlias, setRegAlias] = useState("");
+  const [regType, setRegType] = useState<MentorProfile["mentorType"]>("finance_mentor");
+  const [regRank, setRegRank] = useState<RankGroup>("nco");
+  const [regRoleFamily, setRegRoleFamily] = useState("");
+  const [regFocus, setRegFocus] = useState("");
+  const [regLangs, setRegLangs] = useState<Locale[]>(["en", "hi"]);
+  const [regTopic, setRegTopic] = useState("");
+  const [regMsg, setRegMsg] = useState<string | null>(null);
+  const [regErr, setRegErr] = useState<string | null>(null);
+
   const [concernText, setConcernText] = useState("");
   const [concernSubmitted, setConcernSubmitted] = useState<string | null>(null);
 
-  const roleFamilies = Array.from(new Set(SEED_MENTORS.map((m) => m.targetRoleFamily)));
-  const filteredMentors = SEED_MENTORS.filter((m) => {
+  const allMentors = useMemo(() => [...customMentors, ...SEED_MENTORS], [customMentors]);
+  const roleFamilies = Array.from(new Set(allMentors.map((m) => m.targetRoleFamily)));
+  const filteredMentors = allMentors.filter((m) => {
     if (tab !== "all" && m.mentorType !== tab) return false;
     if (roleFilter !== "all" && m.targetRoleFamily !== roleFilter) return false;
     return true;
@@ -198,11 +217,14 @@ export default function MentorsPage() {
           <div className="flex flex-wrap gap-2">
             {(
               [
-                { id: "all", label: "All Circle Members" },
-                { id: "business_mentor", label: "Business Mentors (Udyam)" },
-                { id: "veteran_to_veteran", label: "Peer Career Mentors" },
-                { id: "student_to_veteran", label: "Reverse Tech Mentors (Youth -> Vet)" },
-                { id: "veteran_to_student", label: "Student Circles (Vet -> Youth)" },
+                { id: "all", label: "All Mentors" },
+                { id: "veteran_to_veteran", label: "Career & Ops" },
+                { id: "business_mentor", label: "Business (Udyam)" },
+                { id: "finance_mentor", label: "Finance & Pension" },
+                { id: "mental_health_mentor", label: "Mental Health (Peer)" },
+                { id: "course_mentor", label: "Courses & NSQF" },
+                { id: "student_to_veteran", label: "Reverse Tech (Youth -> Vet)" },
+                { id: "veteran_to_student", label: "Student Seva (Vet -> Youth)" },
               ] as const
             ).map((t) => (
               <button
@@ -330,12 +352,21 @@ export default function MentorsPage() {
               >
                 Cancel
               </button>
-              <button
-                type="submit"
-                className="rounded-xl bg-[#0B4DA2] px-4 py-2 text-xs font-bold text-white cursor-pointer"
-              >
-                Send Request
-              </button>
+              {authUser ? (
+                <button
+                  type="submit"
+                  className="rounded-xl bg-[#0B4DA2] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                >
+                  Send Request
+                </button>
+              ) : (
+                <Link
+                  href="/login?next=/mentors"
+                  className="rounded-xl bg-[#0B4DA2] px-4 py-2 text-xs font-bold text-white"
+                >
+                  Sign In to Send Request
+                </Link>
+              )}
             </div>
           </form>
         </div>
@@ -363,6 +394,190 @@ export default function MentorsPage() {
           </div>
         </section>
       )}
+
+      {/* Veteran Mentor Registration Section */}
+      <section className="paper-card rounded-3xl p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#A6D60B]/60 px-3 py-0.5 text-[11px] font-bold text-black mb-1">
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>Contribute Your Experience</span>
+            </div>
+            <h2 className="font-geo text-3xl text-black">Register as a Veteran Mentor</h2>
+            <p className="text-xs sm:text-sm text-zinc-700">
+              Want to guide fellow veterans or students in Finance, Mental Health, Courses, Business, or Career Leadership? Register your mentor profile here.
+            </p>
+          </div>
+          {authUser ? (
+            <button
+              type="button"
+              onClick={() => setShowRegisterForm(!showRegisterForm)}
+              className="shrink-0 rounded-xl bg-[#0B4DA2] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#093d82] cursor-pointer"
+            >
+              {showRegisterForm ? "Hide Form" : "+ Register as Mentor"}
+            </button>
+          ) : (
+            <Link
+              href="/login?next=/mentors"
+              className="shrink-0 inline-flex items-center gap-2 rounded-xl bg-[#0B4DA2] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#093d82]"
+            >
+              <Lock className="w-4 h-4" />
+              <span>Sign In to Register (Mobile / Google)</span>
+            </Link>
+          )}
+        </div>
+
+        {regMsg && (
+          <div className="rounded-xl bg-[#A6D60B]/35 p-3 text-xs font-bold text-zinc-900 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-[#1F5C66]" />
+            <span>{regMsg}</span>
+          </div>
+        )}
+
+        {authUser && showRegisterForm && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setRegErr(null);
+              setRegMsg(null);
+              const res = await registerMentor({
+                alias: regAlias || authUser.displayName,
+                mentorType: regType,
+                rankBackground: regRank,
+                targetRoleFamily: regRoleFamily || "General Transition Guidance",
+                businessFocus: regFocus,
+                languages: regLangs,
+                topicText: regTopic,
+              });
+              if (!res.ok) {
+                setRegErr(res.error || "Could not register");
+                return;
+              }
+              setRegMsg("Thank you! Your Veteran Mentor profile is now live in the directory above.");
+              setShowRegisterForm(false);
+              setRegTopic("");
+              setRegFocus("");
+            }}
+            className="rounded-2xl border border-zinc-300 bg-white p-5 space-y-4"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <label className="space-y-1">
+                <span className="font-bold text-zinc-800 block">Display Alias (No unit or service number)</span>
+                <input
+                  type="text"
+                  required
+                  value={regAlias}
+                  onChange={(e) => setRegAlias(e.target.value)}
+                  placeholder={authUser.displayName}
+                  className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm"
+                />
+              </label>
+
+              <label className="space-y-1">
+                <span className="font-bold text-zinc-800 block">Rank Background</span>
+                <select
+                  value={regRank}
+                  onChange={(e) => setRegRank(e.target.value as RankGroup)}
+                  className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm"
+                >
+                  <option value="nco">NCO</option>
+                  <option value="jco">JCO</option>
+                  <option value="officer">Officer</option>
+                </select>
+              </label>
+
+              <label className="space-y-1">
+                <span className="font-bold text-zinc-800 block">Contribution Field</span>
+                <select
+                  value={regType}
+                  onChange={(e) => setRegType(e.target.value as MentorProfile["mentorType"])}
+                  className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm"
+                >
+                  <option value="finance_mentor">Finance & Pension Guidance</option>
+                  <option value="mental_health_mentor">Mental Health & Peer Listening</option>
+                  <option value="course_mentor">Courses, Reskilling & NSQF</option>
+                  <option value="business_mentor">Business & Udyam Entrepreneurship</option>
+                  <option value="veteran_to_veteran">Career & Ops Leadership</option>
+                  <option value="veteran_to_student">Student Leadership (Two-Way Seva)</option>
+                </select>
+              </label>
+
+              <label className="space-y-1">
+                <span className="font-bold text-zinc-800 block">Specialty / Role Family</span>
+                <input
+                  type="text"
+                  required
+                  value={regRoleFamily}
+                  onChange={(e) => setRegRoleFamily(e.target.value)}
+                  placeholder="e.g., SPARSH & Retirement Budgeting, Drone RPTO, FPO"
+                  className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm"
+                />
+              </label>
+
+              <label className="space-y-1 sm:col-span-2">
+                <span className="font-bold text-zinc-800 block">Focus Highlight (Optional)</span>
+                <input
+                  type="text"
+                  value={regFocus}
+                  onChange={(e) => setRegFocus(e.target.value)}
+                  placeholder="e.g., 5 yrs running EV bay / Helped 15 veterans with Mudra loans"
+                  className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm"
+                />
+              </label>
+            </div>
+
+            <div className="space-y-1.5">
+              <span className="text-xs font-bold text-zinc-800 block">Languages You Can Mentor In</span>
+              <div className="flex flex-wrap gap-1.5">
+                {SUPPORTED_LOCALES.map((lang) => {
+                  const active = regLangs.includes(lang.code);
+                  return (
+                    <button
+                      key={lang.code}
+                      type="button"
+                      onClick={() =>
+                        setRegLangs((prev) =>
+                          prev.includes(lang.code) ? prev.filter((x) => x !== lang.code) : [...prev, lang.code]
+                        )
+                      }
+                      className={`rounded-full px-3 py-1 text-xs font-bold border cursor-pointer ${
+                        active ? "bg-[#0B4DA2] text-white border-[#0B4DA2]" : "bg-[#FAF9F6] text-zinc-800 border-zinc-300"
+                      }`}
+                    >
+                      {lang.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <label className="block space-y-1 text-xs">
+              <span className="font-bold text-zinc-800">How You Can Help (Guarded by Sensitive-Content Check)</span>
+              <textarea
+                rows={3}
+                required
+                value={regTopic}
+                onChange={(e) => setRegTopic(e.target.value)}
+                placeholder="Describe non-sensitive topics you can guide peers or students on..."
+                className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm"
+              />
+            </label>
+
+            {regErr && (
+              <div className="rounded-xl border border-red-400 bg-red-50 p-3 text-xs text-red-900">
+                {regErr}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="rounded-xl bg-[#0B4DA2] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#093d82] cursor-pointer"
+            >
+              Publish Mentor Profile
+            </button>
+          </form>
+        )}
+      </section>
 
       {/* Safeguarding, Moderation & Reporting Rules */}
       <section className="paper-card rounded-3xl p-6 space-y-4">

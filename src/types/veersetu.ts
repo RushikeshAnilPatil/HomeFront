@@ -153,10 +153,25 @@ export interface FundingScheme {
   lastVerified: string;
 }
 
+export interface AuthUser {
+  id: string;
+  displayName: string;
+  provider: "mobile_otp" | "google";
+  identifier: string;
+  signedInAt: string;
+}
+
 export interface MentorProfile {
   id: string;
   alias: string;
-  mentorType: "veteran_to_veteran" | "business_mentor" | "veteran_to_student" | "student_to_veteran";
+  mentorType:
+    | "veteran_to_veteran"
+    | "business_mentor"
+    | "finance_mentor"
+    | "mental_health_mentor"
+    | "course_mentor"
+    | "veteran_to_student"
+    | "student_to_veteran";
   rankBackground?: RankGroup;
   targetRoleFamily: string;
   businessFocus?: string;
@@ -166,6 +181,7 @@ export interface MentorProfile {
   topics: LocalizedText[];
   sevaHoursContributed: number;
   verifiedBridgeMember: boolean;
+  isUserRegistered?: boolean;
 }
 
 export interface CommunityCircle {

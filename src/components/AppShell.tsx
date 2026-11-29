@@ -24,6 +24,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     largeText,
     setLargeText,
     profile,
+    authUser,
+    signOut,
     talkToHumanOpen,
     setTalkToHumanOpen,
   } = useVeer();
@@ -138,6 +140,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </option>
               ))}
             </select>
+
+            {authUser ? (
+              <button
+                type="button"
+                onClick={signOut}
+                title={`Signed in as ${authUser.displayName} (${authUser.identifier})`}
+                className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-zinc-400 bg-white px-2.5 py-1.5 text-xs font-bold text-zinc-900 hover:bg-zinc-100 cursor-pointer"
+              >
+                <span>{authUser.displayName.split(" ")[0]} • Sign Out</span>
+              </button>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1 rounded-lg bg-[#0B4DA2] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#093d82]"
+              >
+                Sign In
+              </Link>
+            )}
 
             <button
               type="button"

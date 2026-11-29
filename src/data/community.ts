@@ -282,6 +282,68 @@ export const SEED_MENTORS: MentorProfile[] = [
     sevaHoursContributed: 31,
     verifiedBridgeMember: true,
   },
+  {
+    id: "mtr-fin-1",
+    alias: "Sub. Maj. (Retd.) K. Venkataraman — Pension, SPARSH & Retirement Finance Guide",
+    mentorType: "finance_mentor",
+    rankBackground: "jco",
+    targetRoleFamily: "Finance & Pension Planning",
+    businessFocus: "SPARSH PPO, SCSS / POMIS & Gratuity Ring-Fencing",
+    transitionStage: "Established 2+ yrs",
+    languages: ["ta", "en", "hi"],
+    topics: [
+      {
+        en: "Structuring gratuity & commutation into safe monthly income without risky schemes",
+        hi: "ग्रेच्युटी और कम्यूटेशन को सुरक्षित मासिक आय में बदलना",
+        mr: "ग्रॅच्युइटी आणि कम्युटेशनचे सुरक्षित मासिक उत्पन्नात नियोजन",
+      },
+      {
+        en: "SPARSH life certificate & separating family pension from Udyam capital",
+        hi: "SPARSH जीवन प्रमाण पत्र और पारिवारिक पेंशन सुरक्षा",
+        mr: "SPARSH जीवन प्रमाणपत्र आणि कौटुंबिक पेन्शन सुरक्षा",
+      },
+    ],
+    sevaHoursContributed: 44,
+    verifiedBridgeMember: true,
+  },
+  {
+    id: "mtr-mh-1",
+    alias: "Lt. Col. (Retd.) Meenakshi Nair — Fauji Buddy Peer Listener & Transition Mentor",
+    mentorType: "mental_health_mentor",
+    rankBackground: "officer",
+    targetRoleFamily: "Mental Health & Transition Wellbeing",
+    businessFocus: "Stigma-Free Peer Listening, Sleep Routine & Tele-MANAS Navigation",
+    transitionStage: "Established 2+ yrs",
+    languages: ["en", "hi", "kn"],
+    topics: [
+      {
+        en: "Navigating the first 6 months of civilian transition, identity shift & family communication",
+        hi: "सेवानिवृत्ति के पहले 6 महीनों के बदलाव और परिवार संवाद में सहायता",
+        mr: "निवृत्तीनंतरच्या पहिल्या ६ महिन्यांतील बदल आणि कौटुंबिक संवादात मदत",
+      },
+    ],
+    sevaHoursContributed: 58,
+    verifiedBridgeMember: true,
+  },
+  {
+    id: "mtr-crs-1",
+    alias: "Hav. (Retd.) Gurpreet Singh — NSQF Skill India & Drone Course Mentor",
+    mentorType: "course_mentor",
+    rankBackground: "nco",
+    targetRoleFamily: "Courses, RPL & Certifications",
+    businessFocus: "Skill India RPL, DGCA Drone RPTO & SWAYAM Study Plans",
+    transitionStage: "Established 2+ yrs",
+    languages: ["pa", "hi", "en"],
+    topics: [
+      {
+        en: "Choosing the right NSQF Level 5/6 course & avoiding paid fake-certificate agents",
+        hi: "सही NSQF कोर्स चुनना और फर्जी एजेंटों से बचना",
+        mr: "योग्य NSQF कोर्स निवडणे आणि बनावट एजंटांपासून सावध राहणे",
+      },
+    ],
+    sevaHoursContributed: 37,
+    verifiedBridgeMember: true,
+  },
 ];
 
 export const DIGNITY_PLEDGE_EMPLOYERS: EmployerPledge[] = [
