@@ -52,7 +52,7 @@ function offlineDemoResponse(
 ): VeerAiStructuredResponse {
   const citations: AiCitation[] = [
     {
-      source: "HomeFront Pathways Seed Data",
+      source: "VeerSeva Pathways Seed Data",
       lastVerified: "2025-01-01",
       url: "https://veersetu.in/pathways",
     },
@@ -183,10 +183,10 @@ function offlineDemoResponse(
   return {
     reply:
       locale === "hi"
-        ? "नमस्ते! HomeFront आपकी सेवा में है। कौशल अनुवाद, ब्रिज कोर्स, उद्यम कोचिंग या करियर प्लान के लिए ऊपर से मोड चुनें। किसी भी सरकारी योजना की जानकारी के लिए आधिकारिक साइट सत्यापित करें।"
+        ? "नमस्ते! VeerSeva आपकी सेवा में है। कौशल अनुवाद, ब्रिज कोर्स, उद्यम कोचिंग या करियर प्लान के लिए ऊपर से मोड चुनें। किसी भी सरकारी योजना की जानकारी के लिए आधिकारिक साइट सत्यापित करें।"
         : locale === "mr"
-        ? "नमस्कार! HomeFront तुमच्या सेवेत आहे. कौशल्य भाषांतर, ब्रिज कोर्स, उद्यम कोचिंग किंवा करिअर प्लानसाठी वरून मोड निवडा."
-        : "Namaste! HomeFront is here to help. Use the mode buttons above to translate your skills, find bridge courses, plan your Udyam business, or build your roadmap. All answers are grounded in HomeFront's verified seed data. If I cannot answer, I will suggest a human mentor.",
+        ? "नमस्कार! VeerSeva तुमच्या सेवेत आहे. कौशल्य भाषांतर, ब्रिज कोर्स, उद्यम कोचिंग किंवा करिअर प्लानसाठी वरून मोड निवडा."
+        : "Namaste! VeerSeva is here to help. Use the mode buttons above to translate your skills, find bridge courses, plan your Udyam business, or build your roadmap. All answers are grounded in VeerSeva's verified seed data. If I cannot answer, I will suggest a human mentor.",
     providerUsed: "offline-demo",
     mode,
     citations,

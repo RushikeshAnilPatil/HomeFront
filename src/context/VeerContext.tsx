@@ -403,7 +403,7 @@ export function VeerProvider({ children }: { children: React.ReactNode }) {
   const exportAllData = useCallback(() => {
     const bundle = {
       exportedAt: new Date().toISOString(),
-      notice: "HomeFront user-controlled export — contains no service number, unit, or deployment location.",
+      notice: "VeerSeva user-controlled export — contains no service number, unit, or deployment location.",
       profile,
       mentorRequests,
       outdatedReports,
@@ -412,7 +412,7 @@ export function VeerProvider({ children }: { children: React.ReactNode }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `homefront-data-export-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `veerseva-data-export-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }, [mentorRequests, outdatedReports, profile]);

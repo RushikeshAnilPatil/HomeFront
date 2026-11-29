@@ -89,7 +89,7 @@ export default function FinanceManagerPage() {
       <section className="paper-card rounded-3xl p-6 sm:p-8 space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full bg-[#A8E0F0] px-3 py-1 text-xs font-bold text-zinc-900">
           <PiggyBank className="w-4 h-4 text-[#1F5C66]" />
-          <span>HomeFront Finance Manager • Local & Private</span>
+          <span>VeerSeva Finance Manager • Local & Private</span>
         </div>
         <h1 className="font-geo text-4xl text-black">
           Transition Finance & Pension Manager
@@ -100,7 +100,7 @@ export default function FinanceManagerPage() {
         <div className="rounded-xl border border-amber-400 bg-amber-50 p-3 text-xs text-amber-950 flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
           <span>
-            <strong>Educational Planning Tool Only:</strong> HomeFront does not provide certified financial, tax, or investment advice, and never sells financial products. Consult a SEBI-registered advisor or Chartered Accountant before investing.
+            <strong>Educational Planning Tool Only:</strong> VeerSeva does not provide certified financial, tax, or investment advice, and never sells financial products. Consult a SEBI-registered advisor or Chartered Accountant before investing.
           </span>
         </div>
       </section>
@@ -199,7 +199,7 @@ export default function FinanceManagerPage() {
           </div>
 
           <div className="rounded-xl border border-zinc-300 bg-white p-3 text-xs text-zinc-700 space-y-1">
-            <p className="font-bold text-zinc-900">HomeFront Guardrail:</p>
+            <p className="font-bold text-zinc-900">VeerSeva Guardrail:</p>
             <p>
               {Number(summary.runwayMonths) >= 6
                 ? "Your liquid emergency runway covers 6+ months of expenses — you can safely explore upskilling or validated micro-enterprise without distress borrowing."

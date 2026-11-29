@@ -457,7 +457,7 @@ export function VeerAiWidget() {
             )}
 
             {loading && (
-              <p className="text-xs text-zinc-600 italic">Searching HomeFront verified data...</p>
+              <p className="text-xs text-zinc-600 italic">Searching VeerSeva verified data...</p>
             )}
             <div ref={listEndRef} />
           </div>

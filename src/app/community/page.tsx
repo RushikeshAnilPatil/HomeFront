@@ -57,7 +57,7 @@ export default function VeteranCommunityPage() {
 
     setNewTitle("");
     setNewBody("");
-    setPostSuccess("Post published safely to your HomeFront Veteran Circle!");
+    setPostSuccess("Post published safely to your VeerSeva Veteran Circle!");
   };
 
   const visiblePosts =
@@ -69,7 +69,7 @@ export default function VeteranCommunityPage() {
       <section className="paper-card rounded-3xl p-6 sm:p-8 space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full bg-[#A8E0F0] px-3 py-1 text-xs font-bold text-zinc-900">
           <Users className="w-4 h-4 text-[#1F5C66]" />
-          <span>HomeFront Veteran Community • Craft & Transition Circles</span>
+          <span>VeerSeva Veteran Community • Craft & Transition Circles</span>
         </div>
         <h1 className="font-geo text-4xl text-black">
           Veteran Community & Peer Circles

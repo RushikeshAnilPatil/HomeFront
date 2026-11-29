@@ -195,7 +195,7 @@ export default function MentorsPage() {
       {showCertificate && (
         <section className="rounded-3xl border-4 border-[#1F5C66] bg-[#FAF9F6] p-6 sm:p-8 text-center space-y-3 shadow-md">
           <p className="text-xs font-bold uppercase tracking-widest text-[#1F5C66]">
-            HomeFront • Two-Way Seva Bridge Certificate (Prototype)
+            VeerSeva • Two-Way Seva Bridge Certificate (Prototype)
           </p>
           <h3 className="font-geo text-4xl text-black">Certificate of Seva Contribution</h3>
           <p className="text-sm text-zinc-700">Proudly recognises</p>

@@ -136,7 +136,7 @@ export default function LandingPage() {
               Three Rank-Aware Bridges
             </h2>
             <p className="text-sm text-zinc-700">
-              Existing portals treat every veteran the same. HomeFront honours your leadership level.
+              Existing portals treat every veteran the same. VeerSeva honours your leadership level.
             </p>
           </div>
           <Link href="/pathways" className="text-sm font-bold text-[#0B4DA2] underline">
@@ -249,7 +249,7 @@ export default function LandingPage() {
               {pickText(UI_STRINGS.dignityPledgeTitle, locale)}
             </h2>
             <p className="text-sm sm:text-base text-zinc-800">
-              HomeFront ranks pathways strictly by leadership fit—never defaulting NCOs or JCOs to low-skill watchman jobs. Partner employers sign our Dignity Pledge committing to fair supervisory titles, transparent pay bands, and skill-matched onboarding.
+              VeerSeva ranks pathways strictly by leadership fit—never defaulting NCOs or JCOs to low-skill watchman jobs. Partner employers sign our Dignity Pledge committing to fair supervisory titles, transparent pay bands, and skill-matched onboarding.
             </p>
           </div>
           <Link

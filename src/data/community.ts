@@ -437,7 +437,7 @@ export const SAMPLE_HELPLINES = [
   {
     name: "Creator & Platform Support (Rushikesh Anil Patil)",
     contact: "rapa3574@gmail.com",
-    note: "Direct creator contact for HomeFront feedback, bug reports, or partner onboarding (Team SentinelSolo — Pune Hacks).",
+    note: "Direct creator contact for VeerSeva feedback, bug reports, or partner onboarding (Team SentinelSolo — Pune Hacks).",
   },
   {
     name: "Tele-MANAS National Mental Health Helpline (Govt. of India)",
@@ -459,14 +459,14 @@ export const SAMPLE_HELPLINES = [
 export const TRUSTED_PORTALS: TrustedPortal[] = [
   {
     id: "tp-creator",
-    name: "HomeFront Creator Desk — Rushikesh Anil Patil",
+    name: "VeerSeva Creator Desk — Rushikesh Anil Patil",
     category: "Creator & Support",
     url: "mailto:rapa3574@gmail.com",
     contact: "rapa3574@gmail.com",
     description: {
-      en: "Reach the creator of HomeFront for platform feedback, employer Dignity Pledge verification, or community moderation.",
-      hi: "HomeFront के निर्माता से प्रतिक्रिया, एम्प्लॉयर प्लेज सत्यापन या सहायता के लिए संपर्क करें।",
-      mr: "HomeFront च्या निर्मात्याशी अभिप्राय, एम्प्लॉयर प्रतिज्ञा पडताळणी किंवा मदतीसाठी संपर्क साधा.",
+      en: "Reach the creator of VeerSeva for platform feedback, employer Dignity Pledge verification, or community moderation.",
+      hi: "VeerSeva के निर्माता से प्रतिक्रिया, एम्प्लॉयर प्लेज सत्यापन या सहायता के लिए संपर्क करें।",
+      mr: "VeerSeva च्या निर्मात्याशी अभिप्राय, एम्प्लॉयर प्रतिज्ञा पडताळणी किंवा मदतीसाठी संपर्क साधा.",
     },
     lastVerified: "2026-11-29",
   },

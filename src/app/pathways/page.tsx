@@ -37,7 +37,7 @@ function PathwaysContent() {
     }
     setReportingStepId(null);
     setReportReason("");
-    setReportFeedback(`Report logged for ${stepId}. Thank you for keeping HomeFront accurate.`);
+    setReportFeedback(`Report logged for ${stepId}. Thank you for keeping VeerSeva accurate.`);
     setTimeout(() => setReportFeedback(null), 4000);
   };
 

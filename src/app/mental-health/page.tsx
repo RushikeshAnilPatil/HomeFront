@@ -277,7 +277,7 @@ export default function MentalHealthPage() {
         <div className="flex items-start gap-2 text-xs text-zinc-600 pt-1">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-zinc-500" />
           <span>
-            HomeFront is a peer & navigation prototype, not a clinical medical service. In any emergency or crisis, call <strong>14416</strong> or <strong>112</strong> or visit your nearest ECHS Polyclinic / hospital.
+            VeerSeva is a peer & navigation prototype, not a clinical medical service. In any emergency or crisis, call <strong>14416</strong> or <strong>112</strong> or visit your nearest ECHS Polyclinic / hospital.
           </span>
         </div>
       </section>

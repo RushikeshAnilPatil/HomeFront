@@ -14,6 +14,7 @@ import { useVeer } from "@/context/VeerContext";
 import { SAMPLE_HELPLINES } from "@/data/community";
 import { pickText, SUPPORTED_LOCALES, UI_STRINGS } from "@/lib/i18n";
 import { Locale } from "@/types/veersetu";
+import { PageTranslator } from "./PageTranslator";
 import { VeerAiWidget } from "./VeerAiWidget";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -263,7 +264,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {pickText(UI_STRINGS.sampleVerifyBanner, locale)}
           </p>
           <div className="pt-2 border-t border-zinc-200 flex flex-col sm:flex-row items-center justify-between gap-2 font-semibold text-zinc-900">
-            <span>{pickText(UI_STRINGS.footerLine, locale)}</span>
+            <span data-no-translate="true">{pickText(UI_STRINGS.footerLine, locale)}</span>
             <span className="text-zinc-700">
               Creator Contact:{" "}
               <a href="mailto:rapa3574@gmail.com" className="text-[#0B4DA2] underline">
@@ -298,7 +299,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <p className="text-sm text-zinc-700">
-              HomeFront never replaces human judgement. Below are creator contact details, Tele-MANAS mental health support, and official government portals (verify numbers directly on official sites):
+              VeerSeva never replaces human judgement. Below are creator contact details, Tele-MANAS mental health support, and official government portals (verify numbers directly on official sites):
             </p>
             <div className="space-y-2.5">
               {SAMPLE_HELPLINES.map((h) => (
@@ -328,6 +329,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       )}
+
+      {/* Automatic full-page translator for all 8 languages */}
+      <PageTranslator />
 
       {/* Floating Veer AI Chat */}
       <VeerAiWidget />

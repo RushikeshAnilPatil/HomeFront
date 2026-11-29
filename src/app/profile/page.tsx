@@ -157,7 +157,7 @@ export default function ProfilePage() {
               <h2 className="font-geo text-2xl text-black">Visibility Consent Controls</h2>
             </div>
             <p className="text-xs sm:text-sm text-zinc-700">
-              Choose who can view your non-sensitive civilian profile. HomeFront never stores service numbers, unit names, postings, or deployment locations.
+              Choose who can view your non-sensitive civilian profile. VeerSeva never stores service numbers, unit names, postings, or deployment locations.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {(
@@ -266,7 +266,7 @@ export default function ProfilePage() {
           <div>
             <h2 className="font-geo text-3xl text-black">Creator Contact & Trusted Portals</h2>
             <p className="text-xs sm:text-sm text-zinc-700 mt-1">
-              Direct contact for HomeFront (Team SentinelSolo, Pune Hacks) and verified official Indian government & veteran welfare platforms.
+              Direct contact for VeerSeva (Team SentinelSolo, Pune Hacks) and verified official Indian government & veteran welfare platforms.
             </p>
           </div>
           <a

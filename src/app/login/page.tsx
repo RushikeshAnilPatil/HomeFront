@@ -95,7 +95,7 @@ function LoginContent() {
           <Lock className="w-3.5 h-3.5 text-[#1F5C66]" />
           <span>Optional Sign-In • Mobile OTP or Google</span>
         </div>
-        <h1 className="font-geo text-4xl text-black">Sign In to HomeFront</h1>
+        <h1 className="font-geo text-4xl text-black">Sign In to VeerSeva</h1>
         <p className="text-sm text-zinc-700">
           You can explore Pathways, Courses, Finance Manager, Udyam Guide, Mental Health tools, and Veer AI <strong>without signing in</strong>. Sign in only when you want to register as a mentor, post in Community, or request 1:1 mentor sessions.
         </p>
@@ -264,7 +264,7 @@ function LoginContent() {
         <div className="pt-3 border-t border-zinc-200 flex items-start gap-2 text-xs text-zinc-600">
           <ShieldCheck className="w-4 h-4 shrink-0 text-[#1F5C66] mt-0.5" />
           <span>
-            Privacy Guarantee: HomeFront never asks for or stores your service number, unit, posting, or deployment location.
+            Privacy Guarantee: VeerSeva never asks for or stores your service number, unit, posting, or deployment location.
           </span>
         </div>
       </section>
