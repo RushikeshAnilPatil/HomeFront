@@ -107,6 +107,12 @@ create policy "Public read mentors" on public.hf_mentors for select using (true)
 create policy "Public read community posts" on public.hf_community_posts for select using (true);
 create policy "Public read employer pledges" on public.hf_employer_pledges for select using (true);
 
+-- Explicit role grants so service_role & anon/authenticated can access tables via PostgREST
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant select on public.hf_mentors, public.hf_community_posts, public.hf_employer_pledges to anon, authenticated;
+
 -- Anonymised aggregate view enforcing k-anonymity (cohort >= 10)
 create or replace view public.partner_cohort_aggregates as
 select
