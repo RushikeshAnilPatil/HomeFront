@@ -1,6 +1,9 @@
+@import url("https://fonts.googleapis.com/css2?family=Geo&family=Open+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 :root {
+  --font-geo: "Geo", serif;
+  --font-open-sans: "Open Sans", sans-serif;
   --paper-bg: #efefef;
   --paper-card: #fbfaf7;
   --ink-black: #111111;

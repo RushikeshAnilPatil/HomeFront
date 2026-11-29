@@ -1,23 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Geo, Open_Sans } from "next/font/google";
 import "./globals.css";
 import { VeerProvider } from "@/context/VeerContext";
 import { AppShell } from "@/components/AppShell";
 import { PwaRegister } from "@/components/PwaRegister";
-
-const geo = Geo({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-geo",
-  display: "swap",
-});
-
-const openSans = Open_Sans({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
-  variable: "--font-open-sans",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "VeerSetu — A bridge for those who bridged us",
@@ -36,7 +21,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geo.variable} ${openSans.variable}`}>
+    <html lang="en">
       <body className="antialiased">
         <VeerProvider>
           <PwaRegister />
