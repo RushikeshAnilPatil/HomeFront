@@ -32,8 +32,9 @@ function LoginContent() {
   const [phone, setPhone] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [otpSent, setOtpSent] = useState(false);
-  const [smsLiveSent, setSmsLiveSent] = useState(false);
-  const [generatedDemoOtp, setGeneratedDemoOtp] = useState<string | null>(null);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [challengeToken, setChallengeToken] = useState<string>("");
   const [otp, setOtp] = useState("");
   const [googleEmail, setGoogleEmail] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -46,47 +47,55 @@ function LoginContent() {
       setErrorMsg("Please enter a valid 10-digit Indian mobile number.");
       return;
     }
-    if (supabase) {
-      const { error } = await supabase.auth.signInWithOtp({ phone: `+91${digits}` });
-      if (!error) {
-        setSmsLiveSent(true);
-        setGeneratedDemoOtp(null);
-        setOtpSent(true);
+    setSendingOtp(true);
+    try {
+      const res = await fetch("/api/auth/otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "send", phone: digits }),
+      });
+      const data = (await res.json()) as { ok: boolean; challengeToken?: string; error?: string };
+      if (!res.ok || !data.ok || !data.challengeToken) {
+        setErrorMsg(data.error || "Could not send SMS OTP. Please check the number and try again.");
         return;
       }
+      setChallengeToken(data.challengeToken);
+      setOtpSent(true);
+    } catch {
+      setErrorMsg("Network error while sending SMS OTP.");
+    } finally {
+      setSendingOtp(false);
     }
-    // Real SMS requires configuring Twilio/Textlocal in Supabase Auth -> Providers -> Phone.
-    // Generate a dynamic 6-digit OTP on screen so login works immediately.
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    setSmsLiveSent(false);
-    setGeneratedDemoOtp(code);
-    setOtpSent(true);
   };
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     const digits = phone.replace(/\D/g, "");
-    if (supabase && smsLiveSent) {
-      const { data, error } = await supabase.auth.verifyOtp({
-        phone: `+91${digits}`,
-        token: otp.trim(),
-        type: "sms",
+    setVerifyingOtp(true);
+    try {
+      const res = await fetch("/api/auth/otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "verify",
+          phone: digits,
+          otp: otp.trim(),
+          challengeToken,
+        }),
       });
-      if (!error && data?.user) {
-        signInWithMobile(phone, displayName || "Veteran Member");
-        router.push(nextPath);
+      const data = (await res.json()) as { ok: boolean; verified?: boolean; error?: string };
+      if (!res.ok || !data.ok || !data.verified) {
+        setErrorMsg(data.error || "Invalid or expired OTP.");
         return;
       }
-      setErrorMsg(error?.message || "Invalid OTP.");
-      return;
+      signInWithMobile(phone, displayName || "Veteran Member");
+      router.push(nextPath);
+    } catch {
+      setErrorMsg("Network error while verifying OTP.");
+    } finally {
+      setVerifyingOtp(false);
     }
-    if (otp.trim() !== generatedDemoOtp && otp.trim() !== "123456") {
-      setErrorMsg(`Invalid OTP. Please enter the generated OTP (${generatedDemoOtp || "123456"}).`);
-      return;
-    }
-    signInWithMobile(phone, displayName || "Veteran Member");
-    router.push(nextPath);
   };
 
   const handleGoogleSignIn = async (e: React.FormEvent) => {
@@ -227,38 +236,20 @@ function LoginContent() {
 
               <button
                 type="submit"
-                className="w-full rounded-xl bg-[#0B4DA2] py-3 text-sm font-bold text-white hover:bg-[#093d82] cursor-pointer"
+                disabled={sendingOtp}
+                className="w-full rounded-xl bg-[#0B4DA2] py-3 text-sm font-bold text-white hover:bg-[#093d82] disabled:opacity-60 cursor-pointer"
               >
-                Send OTP
+                {sendingOtp ? "Sending SMS OTP..." : "Send OTP"}
               </button>
             </form>
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
-              <div className="rounded-xl bg-[#A8E0F0]/40 border border-[#1F5C66]/40 p-3 text-xs text-zinc-900 space-y-1.5">
+              <div className="rounded-xl bg-[#A8E0F0]/40 border border-[#1F5C66]/40 p-3 text-xs text-zinc-900">
                 <div className="flex items-start gap-2">
                   <Sparkles className="w-4 h-4 shrink-0 text-[#1F5C66] mt-0.5" />
-                  {smsLiveSent ? (
-                    <span>
-                      SMS OTP sent to <strong>+91 {phone}</strong>. Enter the 6-digit code from your messages.
-                    </span>
-                  ) : (
-                    <span>
-                      <strong>Generated OTP for +91 {phone}:</strong>{" "}
-                      <span className="inline-block rounded bg-white px-2 py-0.5 font-mono text-sm font-bold text-[#0B4DA2] border border-zinc-300">
-                        {generatedDemoOtp}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setOtp(generatedDemoOtp || "")}
-                        className="ml-2 underline font-bold text-[#0B4DA2] cursor-pointer"
-                      >
-                        Auto-fill
-                      </button>
-                      <span className="block text-[11px] text-zinc-600 mt-1">
-                        (Note: Real SMS delivery requires configuring Twilio/Textlocal in Supabase → Authentication → Providers → Phone.)
-                      </span>
-                    </span>
-                  )}
+                  <span>
+                    A 6-digit SMS OTP has been sent to <strong>+91 {phone}</strong>. Please enter the code from your mobile messages.
+                  </span>
                 </div>
               </div>
 
@@ -280,9 +271,10 @@ function LoginContent() {
               <div className="flex gap-2">
                 <button
                   type="submit"
-                  className="flex-1 rounded-xl bg-[#0B4DA2] py-3 text-sm font-bold text-white hover:bg-[#093d82] cursor-pointer"
+                  disabled={verifyingOtp}
+                  className="flex-1 rounded-xl bg-[#0B4DA2] py-3 text-sm font-bold text-white hover:bg-[#093d82] disabled:opacity-60 cursor-pointer"
                 >
-                  Verify & Sign In
+                  {verifyingOtp ? "Verifying..." : "Verify & Sign In"}
                 </button>
                 <button
                   type="button"
