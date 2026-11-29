@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Lock, ShieldCheck } from "lucide-react";
 import { useVeer } from "@/context/VeerContext";
+import { SUPPORTED_LOCALES } from "@/lib/i18n";
 import { checkSensitiveContent } from "@/lib/privacyGuard";
 import { Locale, RankGroup, ServiceFunction, VeteranProfile, VisibilityMode } from "@/types/veersetu";
 
@@ -242,9 +243,11 @@ export default function OnboardingPage() {
                   onChange={(e) => setPreferredLanguage(e.target.value as Locale)}
                   className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-sm font-medium"
                 >
-                  <option value="en">English (EN)</option>
-                  <option value="hi">हिन्दी (HI)</option>
-                  <option value="mr">मराठी (MR)</option>
+                  {SUPPORTED_LOCALES.map((lang) => (
+                    <option key={lang.code} value={lang.code}>
+                      {lang.nativeName} ({lang.code.toUpperCase()})
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>

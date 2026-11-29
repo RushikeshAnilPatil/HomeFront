@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { useVeer } from "@/context/VeerContext";
+import { SUPPORTED_LOCALES } from "@/lib/i18n";
 import { checkSensitiveContent } from "@/lib/privacyGuard";
 import { TranslatedSkillDraft, VeerAiMode, VeerAiStructuredResponse } from "@/lib/veerAiRetrieval";
 
@@ -122,8 +123,9 @@ export function VeerAiWidget() {
     const SpeechRec = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!SpeechRec) return;
 
+    const speechLang = SUPPORTED_LOCALES.find((l) => l.code === locale)?.speechLang || "en-IN";
     const rec = new SpeechRec();
-    rec.lang = locale === "hi" ? "hi-IN" : locale === "mr" ? "mr-IN" : "en-IN";
+    rec.lang = speechLang;
     rec.interimResults = false;
     rec.onresult = (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript || "";
@@ -145,7 +147,7 @@ export function VeerAiWidget() {
     }
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text.replace(/\*\*/g, ""));
-    utter.lang = locale === "hi" ? "hi-IN" : locale === "mr" ? "mr-IN" : "en-IN";
+    utter.lang = SUPPORTED_LOCALES.find((l) => l.code === locale)?.speechLang || "en-IN";
     utter.onend = () => setSpeakingId(null);
     setSpeakingId(id);
     window.speechSynthesis.speak(utter);
@@ -275,7 +277,7 @@ export function VeerAiWidget() {
                     : "bg-white text-zinc-800 border-zinc-300 hover:bg-[#A8E0F0]/40"
                 }`}
               >
-                {m.label[locale]}
+                {m.label[locale as "en" | "hi" | "mr"] || m.label.en}
               </button>
             ))}
           </div>
@@ -455,7 +457,7 @@ export function VeerAiWidget() {
             )}
 
             {loading && (
-              <p className="text-xs text-zinc-600 italic">Searching VeerSetu verified data...</p>
+              <p className="text-xs text-zinc-600 italic">Searching HomeFront verified data...</p>
             )}
             <div ref={listEndRef} />
           </div>

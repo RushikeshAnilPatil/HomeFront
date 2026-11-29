@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Download, Eye, Heart, Lock, ShieldCheck, Trash2 } from "lucide-react";
+import { Download, ExternalLink, Eye, Heart, Lock, Mail, ShieldCheck, Trash2 } from "lucide-react";
 import { useVeer } from "@/context/VeerContext";
+import { TRUSTED_PORTALS } from "@/data/community";
 import { BRIDGE_COURSES } from "@/data/courses";
 import { RANK_PATHWAYS } from "@/data/pathways";
 import { pickText } from "@/lib/i18n";
@@ -156,7 +157,7 @@ export default function ProfilePage() {
               <h2 className="font-geo text-2xl text-black">Visibility Consent Controls</h2>
             </div>
             <p className="text-xs sm:text-sm text-zinc-700">
-              Choose who can view your non-sensitive civilian profile. VeerSetu never stores service numbers, unit names, postings, or deployment locations.
+              Choose who can view your non-sensitive civilian profile. HomeFront never stores service numbers, unit names, postings, or deployment locations.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {(
@@ -258,6 +259,53 @@ export default function ProfilePage() {
           </section>
         </div>
       )}
+
+      {/* Creator Contact & Trusted Government Portals */}
+      <section className="paper-card rounded-3xl p-6 sm:p-8 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 pb-4">
+          <div>
+            <h2 className="font-geo text-3xl text-black">Creator Contact & Trusted Portals</h2>
+            <p className="text-xs sm:text-sm text-zinc-700 mt-1">
+              Direct contact for HomeFront (Team SentinelSolo, Pune Hacks) and verified official Indian government & veteran welfare platforms.
+            </p>
+          </div>
+          <a
+            href="mailto:rapa3574@gmail.com"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0B4DA2] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#093d82] shrink-0"
+          >
+            <Mail className="w-4 h-4" />
+            <span>rapa3574@gmail.com</span>
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {TRUSTED_PORTALS.map((portal) => (
+            <div key={portal.id} className="rounded-2xl border border-zinc-300 bg-white p-4 space-y-2 flex flex-col justify-between">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-[#A8E0F0] px-2.5 py-0.5 text-[10px] font-bold text-zinc-900">
+                    {portal.category}
+                  </span>
+                  <span className="text-[10px] text-zinc-500">Verified: {portal.lastVerified}</span>
+                </div>
+                <h3 className="font-bold text-sm text-zinc-950">{portal.name}</h3>
+                <p className="text-xs text-zinc-700 leading-relaxed">
+                  {pickText(portal.description, locale)}
+                </p>
+              </div>
+              <a
+                href={portal.url}
+                target={portal.url.startsWith("http") ? "_blank" : undefined}
+                rel={portal.url.startsWith("http") ? "noreferrer" : undefined}
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#0B4DA2] hover:underline pt-1"
+              >
+                <span>{portal.contact}</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

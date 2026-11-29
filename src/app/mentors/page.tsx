@@ -176,7 +176,7 @@ export default function MentorsPage() {
       {showCertificate && (
         <section className="rounded-3xl border-4 border-[#1F5C66] bg-[#FAF9F6] p-6 sm:p-8 text-center space-y-3 shadow-md">
           <p className="text-xs font-bold uppercase tracking-widest text-[#1F5C66]">
-            VeerSetu • Two-Way Seva Bridge Certificate (Prototype)
+            HomeFront • Two-Way Seva Bridge Certificate (Prototype)
           </p>
           <h3 className="font-geo text-4xl text-black">Certificate of Seva Contribution</h3>
           <p className="text-sm text-zinc-700">Proudly recognises</p>
@@ -199,7 +199,8 @@ export default function MentorsPage() {
             {(
               [
                 { id: "all", label: "All Circle Members" },
-                { id: "veteran_to_veteran", label: "Peer Veteran Mentors" },
+                { id: "business_mentor", label: "Business Mentors (Udyam)" },
+                { id: "veteran_to_veteran", label: "Peer Career Mentors" },
                 { id: "student_to_veteran", label: "Reverse Tech Mentors (Youth -> Vet)" },
                 { id: "veteran_to_student", label: "Student Circles (Vet -> Youth)" },
               ] as const
@@ -254,6 +255,12 @@ export default function MentorsPage() {
                   </span>
                 </div>
                 <h3 className="font-bold text-base text-black">{mentor.alias}</h3>
+                {mentor.businessFocus && (
+                  <p className="rounded-lg bg-[#A6D60B]/25 border border-[#1F5C66]/30 px-2.5 py-1 text-[11px] font-bold text-zinc-900">
+                    Business Focus: {mentor.businessFocus}
+                    {mentor.yearsInBusiness ? ` • ${mentor.yearsInBusiness} yrs running` : ""}
+                  </p>
+                )}
                 <p className="text-xs font-semibold text-[#0B4DA2]">
                   Role Family: {mentor.targetRoleFamily}
                 </p>

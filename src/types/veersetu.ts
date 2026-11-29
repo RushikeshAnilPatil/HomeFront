@@ -1,11 +1,16 @@
 export type RankGroup = "nco" | "jco" | "officer";
-export type Locale = "en" | "hi" | "mr";
+export type Locale = "en" | "hi" | "mr" | "ta" | "te" | "kn" | "bn" | "pa";
 export type VisibilityMode = "private" | "mentors" | "employers";
 
 export interface LocalizedText {
   en: string;
   hi: string;
   mr: string;
+  ta?: string;
+  te?: string;
+  kn?: string;
+  bn?: string;
+  pa?: string;
 }
 
 export type ServiceFunction =
@@ -151,14 +156,47 @@ export interface FundingScheme {
 export interface MentorProfile {
   id: string;
   alias: string;
-  mentorType: "veteran_to_veteran" | "veteran_to_student" | "student_to_veteran";
+  mentorType: "veteran_to_veteran" | "business_mentor" | "veteran_to_student" | "student_to_veteran";
   rankBackground?: RankGroup;
   targetRoleFamily: string;
+  businessFocus?: string;
+  yearsInBusiness?: number;
   transitionStage: "Pre-exit / 0-6m" | "6-18m Transition" | "Established 2+ yrs" | "Reverse Tech Mentor";
   languages: Locale[];
   topics: LocalizedText[];
   sevaHoursContributed: number;
   verifiedBridgeMember: boolean;
+}
+
+export interface CommunityCircle {
+  id: string;
+  name: LocalizedText;
+  focus: LocalizedText;
+  memberCount: number;
+  meetingCadence: string;
+  rankFriendly: RankGroup[];
+}
+
+export interface CommunityPost {
+  id: string;
+  circleId: string;
+  authorAlias: string;
+  rankGroup: RankGroup;
+  title: string;
+  body: string;
+  salutes: number;
+  repliesCount: number;
+  createdAt: string;
+}
+
+export interface TrustedPortal {
+  id: string;
+  name: string;
+  category: "Defence & Welfare" | "Reskilling & Jobs" | "Business & Finance" | "Mental Health" | "Creator & Support";
+  url: string;
+  contact: string;
+  description: LocalizedText;
+  lastVerified: string;
 }
 
 export interface EmployerPledge {

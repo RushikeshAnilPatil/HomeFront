@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useVeer } from "@/context/VeerContext";
 import { SAMPLE_HELPLINES } from "@/data/community";
-import { pickText, UI_STRINGS } from "@/lib/i18n";
+import { pickText, SUPPORTED_LOCALES, UI_STRINGS } from "@/lib/i18n";
 import { Locale } from "@/types/veersetu";
 import { VeerAiWidget } from "./VeerAiWidget";
 
@@ -36,7 +36,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/pathways", label: pickText(UI_STRINGS.navPathways, locale) },
     { href: "/courses", label: pickText(UI_STRINGS.navCourses, locale) },
     { href: "/business-guide", label: pickText(UI_STRINGS.navBusiness, locale) },
+    { href: "/finance", label: pickText(UI_STRINGS.navFinance, locale) },
     { href: "/mentors", label: pickText(UI_STRINGS.navMentors, locale) },
+    { href: "/community", label: pickText(UI_STRINGS.navCommunity, locale) },
+    { href: "/mental-health", label: pickText(UI_STRINGS.navMentalHealth, locale) },
     { href: "/profile", label: pickText(UI_STRINGS.navProfile, locale) },
     { href: "/partner", label: pickText(UI_STRINGS.navPartner, locale) },
   ];
@@ -73,14 +76,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Desktop compact nav */}
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-0.5 flex-wrap">
             {navItems.map((item) => {
               const active = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
                     active
                       ? "bg-[#0B4DA2] text-white"
                       : "text-zinc-800 hover:bg-[#A8E0F0]/50"
@@ -118,34 +121,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="hidden md:inline">{pickText(UI_STRINGS.talkToHuman, locale)}</span>
             </button>
 
-            {/* Language Switcher EN / हिं / मरा */}
-            <div
-              role="group"
+            {/* 8-Language Switcher */}
+            <label className="sr-only" htmlFor="header-lang-select">
+              Select language
+            </label>
+            <select
+              id="header-lang-select"
               aria-label="Language switcher"
-              className="inline-flex rounded-lg border border-zinc-400 bg-white overflow-hidden"
+              value={locale}
+              onChange={(e) => setLocale(e.target.value as Locale)}
+              className="rounded-lg border border-zinc-400 bg-white px-2 py-1.5 text-xs font-bold text-zinc-900 cursor-pointer"
             >
-              {(
-                [
-                  { code: "en", label: "EN" },
-                  { code: "hi", label: "हिं" },
-                  { code: "mr", label: "मरा" },
-                ] as { code: Locale; label: string }[]
-              ).map((lang) => (
-                <button
-                  key={lang.code}
-                  type="button"
-                  onClick={() => setLocale(lang.code)}
-                  aria-pressed={locale === lang.code}
-                  className={`px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
-                    locale === lang.code
-                      ? "bg-[#0B4DA2] text-white"
-                      : "text-zinc-800 hover:bg-zinc-100"
-                  }`}
-                >
-                  {lang.label}
-                </button>
+              {SUPPORTED_LOCALES.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.shortLabel} • {lang.nativeName}
+                </option>
               ))}
-            </div>
+            </select>
 
             <button
               type="button"
@@ -252,7 +244,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </p>
           <div className="pt-2 border-t border-zinc-200 flex flex-col sm:flex-row items-center justify-between gap-2 font-semibold text-zinc-900">
             <span>{pickText(UI_STRINGS.footerLine, locale)}</span>
-            <span className="text-zinc-600">PS-08 SecondMission • PWA Offline Ready</span>
+            <span className="text-zinc-700">
+              Creator Contact:{" "}
+              <a href="mailto:rapa3574@gmail.com" className="text-[#0B4DA2] underline">
+                rapa3574@gmail.com
+              </a>{" "}
+              • PS-08 SecondMission
+            </span>
           </div>
         </div>
       </footer>
@@ -280,7 +278,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <p className="text-sm text-zinc-700">
-              VeerSetu never replaces human judgement. Below are sample helpline and ex-servicemen welfare references (marked as sample — verify official phone numbers on government websites):
+              HomeFront never replaces human judgement. Below are creator contact details, Tele-MANAS mental health support, and official government portals (verify numbers directly on official sites):
             </p>
             <div className="space-y-2.5">
               {SAMPLE_HELPLINES.map((h) => (

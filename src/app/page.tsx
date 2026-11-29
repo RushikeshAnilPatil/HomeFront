@@ -136,7 +136,7 @@ export default function LandingPage() {
               Three Rank-Aware Bridges
             </h2>
             <p className="text-sm text-zinc-700">
-              Existing portals treat every veteran the same. VeerSetu honours your leadership level.
+              Existing portals treat every veteran the same. HomeFront honours your leadership level.
             </p>
           </div>
           <Link href="/pathways" className="text-sm font-bold text-[#0B4DA2] underline">
@@ -249,7 +249,7 @@ export default function LandingPage() {
               {pickText(UI_STRINGS.dignityPledgeTitle, locale)}
             </h2>
             <p className="text-sm sm:text-base text-zinc-800">
-              VeerSetu ranks pathways strictly by leadership fit—never defaulting NCOs or JCOs to low-skill watchman jobs. Partner employers sign our Dignity Pledge committing to fair supervisory titles, transparent pay bands, and skill-matched onboarding.
+              HomeFront ranks pathways strictly by leadership fit—never defaulting NCOs or JCOs to low-skill watchman jobs. Partner employers sign our Dignity Pledge committing to fair supervisory titles, transparent pay bands, and skill-matched onboarding.
             </p>
           </div>
           <Link
@@ -283,6 +283,49 @@ export default function LandingPage() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Holistic SecondMission Pillars: Finance, Business Mentors, Community, Mental Health */}
+      <section className="space-y-4">
+        <h2 className="font-geo text-3xl text-black">Complete Support Ecosystem</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Link href="/finance" className="paper-card rounded-2xl p-5 space-y-2 hover:border-[#0B4DA2] transition">
+            <span className="rounded-full bg-[#A8E0F0] px-2.5 py-0.5 text-[11px] font-bold text-zinc-900">
+              Pension & Runway
+            </span>
+            <h3 className="font-bold text-base text-black">Finance Manager</h3>
+            <p className="text-xs text-zinc-700">
+              Monthly pension & budget planner, transition runway calculator, and corpus ring-fencing before any venture.
+            </p>
+          </Link>
+          <Link href="/business-guide" className="paper-card rounded-2xl p-5 space-y-2 hover:border-[#0B4DA2] transition">
+            <span className="rounded-full bg-[#A6D60B]/60 px-2.5 py-0.5 text-[11px] font-bold text-black">
+              Udyam + Mentors
+            </span>
+            <h3 className="font-bold text-base text-black">Business Guide & Mentors</h3>
+            <p className="text-xs text-zinc-700">
+              10 veteran-friendly business ideas, MUDRA/PMEGP schemes, break-even calculator, and dedicated veteran founders as mentors.
+            </p>
+          </Link>
+          <Link href="/community" className="paper-card rounded-2xl p-5 space-y-2 hover:border-[#0B4DA2] transition">
+            <span className="rounded-full bg-[#A8E0F0] px-2.5 py-0.5 text-[11px] font-bold text-zinc-900">
+              Peer Circles
+            </span>
+            <h3 className="font-bold text-base text-black">Veteran Community</h3>
+            <p className="text-xs text-zinc-700">
+              Join craft & transition circles, ask peers safely with Sensitive-Content Guard, and log Two-Way Seva Hours.
+            </p>
+          </Link>
+          <Link href="/mental-health" className="paper-card rounded-2xl p-5 space-y-2 hover:border-[#0B4DA2] transition">
+            <span className="rounded-full bg-[#A6D60B]/60 px-2.5 py-0.5 text-[11px] font-bold text-black">
+              14416 Tele-MANAS
+            </span>
+            <h3 className="font-bold text-base text-black">Mental Health & Wellbeing</h3>
+            <p className="text-xs text-zinc-700">
+              Private local-only transition check-in, tactical box breathing, ECHS & 24x7 Tele-MANAS helpline access.
+            </p>
+          </Link>
         </div>
       </section>
     </div>

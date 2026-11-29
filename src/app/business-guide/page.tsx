@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useVeer } from "@/context/VeerContext";
 import { BUSINESS_IDEAS, BUSINESS_STRUCTURES, FUNDING_SCHEMES } from "@/data/business";
+import { SEED_MENTORS } from "@/data/community";
 import { pickText } from "@/lib/i18n";
 
 export default function BusinessGuidePage() {
@@ -418,6 +419,49 @@ export default function BusinessGuidePage() {
             <span>{mentorReqStatus}</span>
           </div>
         )}
+
+        {/* Featured Business Mentors */}
+        <div className="pt-4 border-t border-zinc-200 space-y-3">
+          <h3 className="font-bold text-base text-black">
+            Dedicated Veteran Business Mentors (Udyam Founders)
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {SEED_MENTORS.filter((m) => m.mentorType === "business_mentor").map((bm) => (
+              <div key={bm.id} className="rounded-xl border border-zinc-300 bg-white p-3.5 space-y-1.5">
+                <p className="font-bold text-sm text-zinc-900">{bm.alias}</p>
+                {bm.businessFocus && (
+                  <p className="text-xs font-semibold text-[#1F5C66]">
+                    Focus: {bm.businessFocus} ({bm.yearsInBusiness} yrs)
+                  </p>
+                )}
+                <p className="text-xs text-zinc-700">{pickText(bm.topics[0], locale)}</p>
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-[11px] text-zinc-500">
+                    Languages: {bm.languages.map((l) => l.toUpperCase()).join(", ")}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await requestMentor(
+                        bm.id,
+                        bm.alias,
+                        `Udyam Guidance: ${pickText(selectedIdea.title, locale)}`
+                      );
+                      setMentorReqStatus(
+                        res.ok
+                          ? `Requested business mentor ${bm.alias}! Check Mentors & Seva for status.`
+                          : res.error || "Could not send request"
+                      );
+                    }}
+                    className="rounded-lg bg-[#0B4DA2] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#093d82] cursor-pointer"
+                  >
+                    Request Mentor
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
     </div>
   );

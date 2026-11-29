@@ -5,9 +5,9 @@ import { AppShell } from "@/components/AppShell";
 import { PwaRegister } from "@/components/PwaRegister";
 
 export const metadata: Metadata = {
-  title: "VeerSetu — A bridge for those who bridged us",
+  title: "HomeFront — A bridge for those who bridged us",
   description:
-    "Free rank-aware second-career, enterprise, and Seva platform for retired Indian defence personnel (NCOs, JCOs, Officers).",
+    "Free rank-aware second-career, enterprise, finance, mental health, and community platform for retired Indian defence personnel (NCOs, JCOs, Officers).",
   manifest: "/manifest.json",
 };
 

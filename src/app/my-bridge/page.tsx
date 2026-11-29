@@ -224,7 +224,7 @@ export default function MyBridgePage() {
                 5-Pillar Knowledge-Gap Audit & Refresher Plan
               </h2>
               <p className="text-sm text-zinc-700">
-                Rate your current comfort (1 = Need Refresher, 5 = Current). VeerSetu builds your refresher & reverse-mentoring plan.
+                Rate your current comfort (1 = Need Refresher, 5 = Current). HomeFront builds your refresher & reverse-mentoring plan.
               </p>
             </div>
             <button
